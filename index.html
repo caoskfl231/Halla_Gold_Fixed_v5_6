@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>예약 출고 관리표</title>
-<style>*{box-sizing:border-box}html{color-scheme:dark}body{background:#101011;color:#fafafa;font:17px/1.55 system-ui,sans-serif;margin:0}main{max-width:660px;margin:auto;padding:20px 16px 60px}h1{font-size:26px}h2{font-size:20px}input,textarea,button{font:inherit;border-radius:12px;padding:12px}input,textarea,details{background:#202022;border:1px solid #494949;color:inherit}textarea,button{width:100%}textarea{margin:8px 0;resize:vertical}button{background:#ffda45;color:#171717;font-weight:bold;border:0}button:disabled{opacity:.6}details{padding:12px 15px;border-radius:12px;margin:8px 0}summary{cursor:pointer;font-weight:700}ul{padding-left:22px}p,small{color:#ccc}a{color:#ffda45}select,dialog{background:#202022;color:#fff;border:1px solid #555;border-radius:12px;padding:12px;font:inherit}select{width:100%}dialog{width:min(92vw,480px)}dialog::backdrop{background:#000a}.buttons{display:flex;gap:6px;margin:8px 0}.buttons input{min-width:0;flex:1}.buttons button{width:auto}.swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px 0;border-radius:12px;background:#222}.entry{flex:0 0 100%;scroll-snap-align:start;padding:12px;display:flex;align-items:start;justify-content:space-between}.entry p{white-space:pre-line;margin:4px 0}.entry button,.actions button{width:auto}.actions{display:flex;gap:4px;padding:6px;scroll-snap-align:end}.actions button:last-child{background:#a33333;color:white}#filters{display:flex;gap:6px;margin:8px 0}#filters button{background:#29292c;color:white;padding:10px 4px}#filters button[aria-pressed=true]{background:#ffda45;color:#171717}.entry>div:first-child{flex:1;min-width:0}.item-table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-variant-numeric:tabular-nums}.item-table caption{text-align:left;font-weight:bold;color:#ffda45}.item-table td,.item-table th{padding:5px 6px;text-align:left;border-bottom:1px solid #444}.item-table th{color:#ccc;font-size:.85em}.item-table td:first-child{overflow-wrap:anywhere}.item-table td:nth-child(n+2){white-space:nowrap}</style>
+<style>*{box-sizing:border-box}html{color-scheme:dark}body{background:#101011;color:#fafafa;font:17px/1.55 system-ui,sans-serif;margin:0}main{max-width:660px;margin:auto;padding:20px 16px 60px}h1{font-size:26px}h2{font-size:20px}input,textarea,button{font:inherit;border-radius:12px;padding:12px}input,textarea,details{background:#202022;border:1px solid #494949;color:inherit}textarea,button{width:100%}textarea{margin:8px 0;resize:vertical}button{background:#ffda45;color:#171717;font-weight:bold;border:0}button:disabled{opacity:.6}details{padding:12px 15px;border-radius:12px;margin:8px 0}summary{cursor:pointer;font-weight:700}ul{padding-left:22px}p,small{color:#ccc}a{color:#ffda45}select,dialog{background:#202022;color:#fff;border:1px solid #555;border-radius:12px;padding:12px;font:inherit}select{width:100%}dialog{width:min(92vw,480px)}dialog::backdrop{background:#000a}.buttons{display:flex;gap:6px;margin:8px 0}.buttons input{min-width:0;flex:1}.buttons button{width:auto}.swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px 0;border-radius:12px;background:#222}.entry{flex:0 0 100%;scroll-snap-align:start;padding:12px;display:flex;align-items:start;justify-content:space-between}.entry p{white-space:pre-line;margin:4px 0}.entry button,.actions button{width:auto}.actions{display:flex;gap:4px;padding:6px;scroll-snap-align:end}.actions button:last-child{background:#a33333;color:white}#filters{display:flex;gap:6px;margin:8px 0}#filters button{background:#29292c;color:white;padding:10px 4px}#filters button[aria-pressed=true]{background:#ffda45;color:#171717}.entry>div:first-child{flex:1;min-width:0}.item-table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-variant-numeric:tabular-nums}.item-table caption{text-align:left;font-weight:bold;color:#ffda45}.item-table td,.item-table th{padding:5px 6px;text-align:left;border-bottom:1px solid #444}.item-table th{color:#ccc;font-size:.85em}.item-table td:first-child{overflow-wrap:anywhere}.item-table td:nth-child(n+2){white-space:nowrap}.order-actions{flex:0 0 90%;scroll-snap-align:end;align-self:center;padding:8px}.order-actions>div{display:flex;gap:6px;align-items:center;padding:4px}.order-actions span{flex:1;min-width:0;overflow-wrap:anywhere}.order-actions button{width:auto}.order-actions button:last-child{background:#a33333;color:white}</style>
 <main><h1>예약 출고 관리표</h1><label>출고일 <input id="day" type="date" required></label>
 <section id="editor" hidden><h2>주문 등록</h2><label for="customer">거래처 선택</label><select id="customer"><option value="">거래처 선택</option></select>
 <details id="newCustomer"><summary>거래처 등록</summary><div class="buttons"><input id="nameInput" maxlength="120" aria-label="새 거래처명" placeholder="새 거래처명"><button id="add">등록</button></div></details>
@@ -100,18 +100,36 @@ async function change(entry,items){
   await refresh();
  }catch{alert('변경 내용을 저장하지 못했습니다. 다시 시도해주세요.')}
 }
+function customerOrders(rows){
+ const customers=new Map();
+ for(const row of rows)parse(row.body).forEach((group,index)=>{
+  const items=visibleItems(group);
+  if(!items.length)return;
+  const name=group.name.trim();
+  if(!customers.has(name))customers.set(name,{items:[],orders:[]});
+  const customer=customers.get(name);
+  customer.items.push(...items);
+  customer.orders.push({row,index,group});
+ });
+ return customers;
+}
 function showOwner(rows){
  const nodes=[];
- for(const row of rows)parse(row.body).forEach((group,index)=>{
-  const visible=visibleItems(group);if(!visible.length)return;
-  const entry={row,index}, wrap=document.createElement('div'),face=document.createElement('div'),actions=document.createElement('div');
-  wrap.className='swipe';face.className='entry';actions.className='actions';
-  const info=document.createElement('div'),name=document.createElement('strong');
-  name.textContent=group.name;info.append(name,grouped(visible));
-  const more=makeButton('⋯',()=>wrap.scrollTo({left:wrap.scrollWidth,behavior:'smooth'}));more.setAttribute('aria-label',group.name+' 수정 또는 삭제');
-  face.append(info,more);actions.append(makeButton('수정',()=>{editing=entry;el('editTitle').textContent=group.name+' 주문 수정';el('edited').value=group.items.join('\n');dialog.showModal()}),makeButton('삭제',()=>{if(confirm(group.name+'의 이 주문 전체('+group.items.length+'품목)를 삭제할까요?'))change(entry,null)}));
+ for(const [name,customer] of customerOrders(rows)){
+  const wrap=document.createElement('div'),face=document.createElement('div'),actions=document.createElement('div');
+  wrap.className='swipe';face.className='entry';actions.className='order-actions';
+  const info=document.createElement('div'),title=document.createElement('strong');
+  title.textContent=name;info.append(title,grouped(customer.items));
+  const more=makeButton('⋯',()=>wrap.scrollTo({left:wrap.scrollWidth,behavior:'smooth'}));
+  more.setAttribute('aria-label',name+' 주문 수정 또는 삭제');face.append(info,more);
+  for(const entry of customer.orders){
+   const group=entry.group,line=document.createElement('div'),label=document.createElement('span');
+   label.textContent=group.items.join(', ');
+   line.append(label,makeButton('수정',()=>{editing=entry;el('editTitle').textContent=name+' 주문 수정';el('edited').value=group.items.join('\n');dialog.showModal()}),makeButton('삭제',()=>{if(confirm(name+' 주문에서 '+group.items.join(', ')+' 항목을 삭제할까요?'))change(entry,null)}));
+   actions.append(line);
+  }
   wrap.append(face,actions);nodes.push(wrap);
- });
+ }
  el('orders').replaceChildren(...nodes);
 }
 el('apply').onclick=async()=>{const items=itemLines(el('edited').value);if(!items.length){el('edited').focus();return}el('apply').disabled=true;try{await change(editing,items)}finally{el('apply').disabled=false}};
