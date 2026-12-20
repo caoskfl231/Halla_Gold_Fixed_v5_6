@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>예약 출고 관리표</title>
-<style>*{box-sizing:border-box}html{color-scheme:dark}body{background:#101011;color:#fafafa;font:17px/1.55 system-ui,sans-serif;margin:0}main{max-width:660px;margin:auto;padding:20px 16px 60px}h1{font-size:26px}h2{font-size:20px}input,textarea,button{font:inherit;border-radius:12px;padding:12px}input,textarea,details{background:#202022;border:1px solid #494949;color:inherit}textarea,button{width:100%}textarea{margin:8px 0;resize:vertical}button{background:#ffda45;color:#171717;font-weight:bold;border:0}button:disabled{opacity:.6}details{padding:12px 15px;border-radius:12px;margin:8px 0}summary{cursor:pointer;font-weight:700}ul{padding-left:22px}p,small{color:#ccc}a{color:#ffda45}select,dialog{background:#202022;color:#fff;border:1px solid #555;border-radius:12px;padding:12px;font:inherit}select{width:100%}dialog{width:min(92vw,480px)}dialog::backdrop{background:#000a}.buttons{display:flex;gap:6px;margin:8px 0}.buttons input{min-width:0;flex:1}.buttons button{width:auto}.swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px 0;border-radius:12px;background:#222}.entry{flex:0 0 100%;scroll-snap-align:start;padding:12px;display:flex;align-items:start;justify-content:space-between}.entry p{white-space:pre-line;margin:4px 0}.entry button,.actions button{width:auto}.actions{display:flex;gap:4px;padding:6px;scroll-snap-align:end}.actions button:last-child{background:#a33333;color:white}#filters{display:flex;gap:6px;margin:8px 0}#filters button{background:#29292c;color:white;padding:10px 4px}#filters button[aria-pressed=true]{background:#ffda45;color:#171717}.entry>div:first-child{flex:1;min-width:0}.item-table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-variant-numeric:tabular-nums}.item-table caption{text-align:left;font-weight:bold;color:#ffda45}.item-table td,.item-table th{padding:5px 6px;text-align:left;border-bottom:1px solid #444}.item-table th{color:#ccc;font-size:.85em}.item-table td:first-child{overflow-wrap:anywhere}.item-table td:nth-child(n+2){white-space:nowrap}.order-actions{flex:0 0 90%;scroll-snap-align:end;align-self:center;padding:8px}.order-actions>div{display:flex;gap:6px;align-items:center;padding:4px}.order-actions span{flex:1;min-width:0;overflow-wrap:anywhere}.order-actions button{width:auto}.order-actions button:last-child{background:#a33333;color:white}</style>
+<style>*{box-sizing:border-box}html{color-scheme:dark}body{background:#101011;color:#fafafa;font:17px/1.55 system-ui,sans-serif;margin:0}main{max-width:660px;margin:auto;padding:20px 16px 60px}h1{font-size:26px}h2{font-size:20px}input,textarea,button{font:inherit;border-radius:12px;padding:12px}input,textarea,details{background:#202022;border:1px solid #494949;color:inherit}textarea,button{width:100%}textarea{margin:8px 0;resize:vertical}button{background:#ffda45;color:#171717;font-weight:bold;border:0}button:disabled{opacity:.6}details{padding:12px 15px;border-radius:12px;margin:8px 0}summary{cursor:pointer;font-weight:700}ul{padding-left:22px}p,small{color:#ccc}a{color:#ffda45}select,dialog{background:#202022;color:#fff;border:1px solid #555;border-radius:12px;padding:12px;font:inherit}select{width:100%}dialog{width:min(92vw,480px)}dialog::backdrop{background:#000a}.buttons{display:flex;gap:6px;margin:8px 0}.buttons input{min-width:0;flex:1}.buttons button{width:auto}.swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px 0;border-radius:12px;background:#222}.entry{flex:0 0 100%;scroll-snap-align:start;padding:12px;display:flex;align-items:start;justify-content:space-between}.entry p{white-space:pre-line;margin:4px 0}.entry button,.actions button{width:auto}.actions{display:flex;gap:4px;padding:6px;scroll-snap-align:end}.actions button:last-child{background:#a33333;color:white}#viewFilters,#filters{display:flex;gap:6px;margin:8px 0}#viewFilters button,#filters button{background:#29292c;color:white;padding:10px 4px}#viewFilters button[aria-pressed=true],#filters button[aria-pressed=true]{background:#ffda45;color:#171717}#viewFilters button{padding:12px 4px}.item-total{padding:12px 15px;background:#202022;border:1px solid #494949;border-radius:12px;margin:8px 0}.entry>div:first-child{flex:1;min-width:0}.item-table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-variant-numeric:tabular-nums}.item-table caption{text-align:left;font-weight:bold;color:#ffda45}.item-table td,.item-table th{padding:5px 6px;text-align:left;border-bottom:1px solid #444}.item-table th{color:#ccc;font-size:.85em}.item-table td:first-child{overflow-wrap:anywhere}.item-table td:nth-child(n+2){white-space:nowrap}.order-actions{flex:0 0 90%;scroll-snap-align:end;align-self:center;padding:8px}.order-actions>div{display:flex;gap:6px;align-items:center;padding:4px}.order-actions span{flex:1;min-width:0;overflow-wrap:anywhere}.order-actions button{width:auto}.order-actions button:last-child{background:#a33333;color:white}</style>
 <main><h1>예약 출고 관리표</h1><label>출고일 <input id="day" type="date" required></label>
 <section id="editor" hidden><h2>주문 등록</h2><label for="customer">거래처 선택</label><select id="customer"><option value="">거래처 선택</option></select>
 <details id="newCustomer"><summary>거래처 등록</summary><div class="buttons"><input id="nameInput" maxlength="120" aria-label="새 거래처명" placeholder="새 거래처명"><button id="add">등록</button></div></details>
 <label for="msg">주문 품목</label><textarea id="msg" rows="4" maxlength="25000" placeholder="깐양배추 1통&#10;대파 2단"></textarea><button id="save" disabled>공유 저장</button><p id="notice" role="status"></p>
-</section><h2>거래처별 주문</h2><div id="filters" role="group" aria-label="품목 분류"><button type="button" aria-pressed="true">전체</button><button type="button" aria-pressed="false">야채</button><button type="button" aria-pressed="false">정육</button><button type="button" aria-pressed="false">기타</button></div><p id="status" role="status">불러오는 중…</p><div id="orders"></div><a href="login.html" id="login">사장님 로그인</a><div id="legacy"></div><dialog id="editDialog"><h2 id="editTitle">주문 수정</h2><label>주문 품목<textarea id="edited" rows="6" maxlength="25000"></textarea></label><div class="buttons"><button id="apply">수정 저장</button><button id="cancel">닫기</button></div></dialog></main>
+</section><h2>주문 조회</h2><div id="viewFilters" role="group" aria-label="조회 방식"><button type="button" data-view="customer" aria-pressed="true">거래처별조회</button><button type="button" data-view="item" aria-pressed="false">품목별조회</button></div><div id="filters" role="group" aria-label="품목 분류"><button type="button" aria-pressed="true">전체</button><button type="button" aria-pressed="false">야채</button><button type="button" aria-pressed="false">정육</button><button type="button" aria-pressed="false">기타</button></div><p id="status" role="status">불러오는 중…</p><div id="orders"></div><a href="login.html" id="login">사장님 로그인</a><div id="legacy"></div><dialog id="editDialog"><h2 id="editTitle">주문 수정</h2><label>주문 품목<textarea id="edited" rows="6" maxlength="25000"></textarea></label><div class="buttons"><button id="apply">수정 저장</button><button id="cancel">닫기</button></div></dialog></main>
 <script type="importmap">{"imports":{"/halla-reservation-manager/js/business-context.js":"/halla-reservation-manager/js/business-context.js?v=dispatch-scope-1"}}</script>
 <script type="module">
 import {rpc,session,request} from '/halla-reservation-manager/js/cloud-session.js?v=business-01';
@@ -34,13 +34,46 @@ function categoryOf(line){
  return '기타';
 }
 function rowsOf(g){return g.items.map((text,i)=>({text,category:g.categories?.[i]||categoryOf(text)}))}
-let category='전체', lastView=null;
+let category='전체', viewMode='customer', lastView=null;
 function visibleItems(group){return rowsOf(group).filter(row=>category==='전체'||row.category===category)}
 function itemFields(text){
  const value=text.trim();
  const match=value.match(/^(.+?)[\s·.]*(\d+(?:,\d{3})*(?:\.\d+)?|\d+\/\d+)\s*(킬로그램|킬로|키로|그램|밀리리터|리터|박스|BOX|kg|mg|ml|ea|g|L|㎏|㎖|㎘|개|망|통|포기|포|봉지|봉|팩|단|병|판|상자|자루|묶음|마리|근|모|쌈|줄|벌|장|캔|롤|세트|말)?$/i);
  if(!match)return [value,'—','—'];
  return [match[1].trim(),match[2],match[3]||'—'];
+}
+function normalizedUnit(unit){
+ const key=unit.toLowerCase();
+ const aliases={'킬로그램':'kg','킬로':'kg','키로':'kg','㎏':'kg','그램':'g','밀리리터':'ml','㎖':'ml','리터':'L','l':'L','박스':'박스','box':'박스','상자':'박스','ea':'개','봉지':'봉'};
+ return aliases[key]||key;
+}
+function quantityOf(value){
+ if(value==='—')return null;
+ const parts=value.replace(/,/g,'').split('/');
+ const n=parts.length===2?Number(parts[0])/Number(parts[1]):Number(parts[0]);
+ return Number.isFinite(n)?n:null;
+}
+function aggregateItems(groups){
+ const totals=new Map(),result=[];
+ for(const group of groups)for(const row of visibleItems(group)){
+  const [name,qty,rawUnit]=itemFields(row.text),value=quantityOf(qty);
+  if(value===null){result.push(row);continue}
+  const unit=normalizedUnit(rawUnit);
+  const key=JSON.stringify([row.category,name.normalize('NFC').replace(/\s+/g,' ').toLowerCase(),unit]);
+  if(!totals.has(key)){
+   const entry={category:row.category,name,unit,total:0};
+   totals.set(key,entry);result.push(entry);
+  }
+  totals.get(key).total+=value;
+ }
+ return result.map(r=>r.text!==undefined?r:{category:r.category,fields:[r.name,new Intl.NumberFormat('en-US',{useGrouping:false,maximumFractionDigits:9}).format(r.total),r.unit]});
+}
+function showItemTotals(groups){
+ const target=el('orders'),items=aggregateItems(groups);
+ target.replaceChildren();
+ if(items.length){
+  const card=document.createElement('div');card.className='item-total';card.append(grouped(items));target.append(card);
+ }
 }
 function grouped(rows){
  const box=document.createElement('div');
@@ -55,7 +88,7 @@ function grouped(rows){
   const body=table.createTBody();
   for(const item of selected){
    const tr=body.insertRow();
-   for(const field of itemFields(item.text))tr.insertCell().textContent=field;
+   for(const field of (item.fields||itemFields(item.text)))tr.insertCell().textContent=field;
   }
   box.append(table);
  }
@@ -139,14 +172,22 @@ let seq=0, busy=false, retry;
 function renderView(){
  if(!lastView||lastView.date!==day.value)return;
  const {owner,date,rows,legacy}=lastView;
- if(owner){
-  const snapshot=JSON.stringify([date,category,rows]);
+ if(viewMode==='item'){
+  ownerSnapshot='';showItemTotals(rows.flatMap(r=>parse(r.body)));
+ }else if(owner){
+  const snapshot=JSON.stringify([date,viewMode,category,rows]);
   if(snapshot!==ownerSnapshot){showOwner(rows);ownerSnapshot=snapshot}
  }else{ownerSnapshot='';display(el('orders'),rows.flatMap(r=>parse(r.body)))}
  display(el('legacy'),legacy);el('legacy').hidden=!owner;
- const empty=!el('orders').childElementCount&&!el('legacy').childElementCount;
+ const empty=!el('orders').childElementCount&&(!owner||!el('legacy').childElementCount);
  el('status').textContent=empty?(category==='전체'?'이 날짜에 공유된 주문이 없습니다.':category+' 품목이 없습니다.'):'';
 }
+el('viewFilters').onclick=event=>{
+ const btn=event.target.closest('button[data-view]');if(!btn)return;
+ viewMode=btn.dataset.view;
+ for(const b of el('viewFilters').children)b.setAttribute('aria-pressed',String(b===btn));
+ renderView();
+};
 el('filters').onclick=event=>{
  const btn=event.target.closest('button');if(!btn)return;
  category=btn.textContent;
