@@ -45,13 +45,13 @@ a#login{display:inline-block;margin:10px 0;color:var(--gold)}
 @media(max-width:340px){main{padding-left:10px;padding-right:10px}#viewFilters button{font-size:14px}}
 #duplicateDialog{width:min(calc(100% - 28px),440px);max-height:calc(100dvh - 32px);padding:18px;border:1px solid #66542c;border-radius:16px;background:#1d2026;color:#fff;overflow:auto}
 #duplicateDialog h2{color:var(--gold)}#duplicateContext{font-size:14px;color:var(--muted)}#duplicateItems{max-height:220px;overflow:auto;margin:10px 0;padding:12px 12px 12px 28px;border-radius:9px;background:#272a30}#duplicateDialog .buttons>button{flex:1;min-height:44px}#duplicateCancel{background:#30343b;color:#fff}
-</style>
+.item-table button{width:auto;font-size:.8rem;padding:5px 8px}.item-table button[aria-pressed=true]{background:#4b4b4b;color:white}</style>
 <main><h1>할라발주서</h1><div class="date-bar"><button id="prevDay" type="button" aria-label="이전 출고일">‹</button><input id="day" type="date" aria-label="출고일" required><button id="nextDay" type="button" aria-label="다음 출고일">›</button></div>
 <button id="openEditor" type="button" hidden disabled>＋ 주문 등록</button><p id="saveNotice" role="status"></p>
 <dialog id="editor" aria-labelledby="editorTitle"><div class="modal-head"><h2 id="editorTitle">주문 등록</h2><button id="closeEditor" type="button" aria-label="주문 등록 닫기">×</button></div><p id="editorDate"></p><label for="customer">거래처 선택</label><select id="customer"><option value="">거래처 선택</option></select>
 <details id="newCustomer"><summary>거래처 등록</summary><div class="buttons"><input id="nameInput" maxlength="120" aria-label="새 거래처명" placeholder="새 거래처명"><button id="add">등록</button></div></details>
-<label for="msg">주문 품목</label><textarea id="msg" rows="4" maxlength="25000" placeholder="깐양배추 1통&#10;대파 2단"></textarea><button id="save" disabled>공유 저장</button><p id="notice" role="status"></p>
-</dialog><div id="viewFilters" role="group" aria-label="조회 방식"><button type="button" data-view="customer" aria-pressed="true">거래처별조회</button><button type="button" data-view="item" aria-pressed="false">품목별조회</button></div><div id="filters" role="group" aria-label="품목 분류"><button type="button" aria-pressed="false">야채</button><button type="button" aria-pressed="false">정육</button><button type="button" aria-pressed="false">기타</button><button type="button" aria-pressed="true">전체</button></div><p id="status" role="status">불러오는 중…</p><div id="orders"></div><a href="login.html" id="login">사장님 로그인</a><div id="legacy"></div><dialog id="editDialog"><h2 id="editTitle">주문 수정</h2><label>주문 품목<textarea id="edited" rows="6" maxlength="25000"></textarea></label><div class="buttons"><button id="apply">수정 저장</button><button id="cancel">닫기</button></div></dialog><dialog id="duplicateDialog" aria-labelledby="duplicateTitle"><div class="modal-head"><h2 id="duplicateTitle">중복 주문 확인</h2></div><p id="duplicateContext"></p><ul id="duplicateItems"></ul><p>동일한 주문이 있습니다. 실제 추가 주문인 경우에만 등록해 주세요.</p><div class="buttons"><button type="button" id="duplicateCancel">등록 취소</button><button type="button" id="duplicateProceed">추가 등록</button></div></dialog></main>
+<label for="msg">주문 품목</label><textarea id="msg" rows="4" maxlength="25000" placeholder="깐양배추 1통&#10;대파 2단"></textarea><button id="save" disabled>확인</button><p id="notice" role="status"></p>
+</dialog><div id="viewFilters" role="group" aria-label="조회 방식"><button type="button" data-view="customer" aria-pressed="true">거래처별조회</button><button type="button" data-view="item" aria-pressed="false">품목별조회</button></div><p id="status" role="status">불러오는 중…</p><div id="orders"></div><a href="login.html" id="login">사장님 로그인</a><div id="legacy"></div><dialog id="editDialog"><h2 id="editTitle">주문 수정</h2><label>주문 품목<textarea id="edited" rows="6" maxlength="25000"></textarea></label><div class="buttons"><button id="apply">수정 저장</button><button id="cancel">닫기</button></div></dialog><dialog id="duplicateDialog" aria-labelledby="duplicateTitle"><div class="modal-head"><h2 id="duplicateTitle">중복 주문 확인</h2></div><p id="duplicateContext"></p><ul id="duplicateItems"></ul><p>동일한 주문이 있습니다. 실제 추가 주문인 경우에만 등록해 주세요.</p><div class="buttons"><button type="button" id="duplicateCancel">등록 취소</button><button type="button" id="duplicateProceed">추가 등록</button></div></dialog><dialog id="preview"><h2>저장할 주문 내역</h2><p id="previewName"></p><div id="previewRows"></div><p>숨김 품목은 로그인한 사용자만 볼 수 있습니다.</p><div class="buttons"><button id="back">다시 입력</button><button id="commit">최종 저장</button></div></dialog></main>
 <script type="importmap">{"imports":{"/halla-reservation-manager/js/business-context.js":"/halla-reservation-manager/js/business-context.js?v=dispatch-scope-1"}}</script>
 <script type="module">
 import {rpc,session,request} from '/halla-reservation-manager/js/cloud-session.js?v=business-01';
@@ -72,16 +72,8 @@ function parse(value){
  }
  return groups;
 }
-function categoryOf(line){
- const n=line.replace(/\s/g,'').split(/\d/)[0];
- if(/소스|분말|가루|전분|기름|식용유|육수|드레싱|고추장|절임|김치|라면|과자|만두/.test(n))return '기타';
- if(/목전지|삼겹|목살|목심|갈매기살|항정살|등심|안심|채끝|살치살|갈비|갈빗살|양지|사태|우둔|차돌|앞다리|뒷다리|한돈|한우|소고기|쇠고기|돼지고기|닭고기|오리고기|닭다리|닭가슴살/.test(n))return '정육';
- if(/양파|대파|쪽파|실파|배추|상추|콩나물|숙주|시금치|호박|고추|피망|파프리카|오이|깻잎|마늘|생강|당근|감자|고구마|미나리|부추|버섯|청경채|가지|꽈리|^무(우|순)?$/.test(n))return '야채';
- return '기타';
-}
-function rowsOf(g){return g.items.map((text,i)=>({text,category:g.categories?.[i]||categoryOf(text)}))}
-let category='전체', viewMode='customer', lastView=null;
-function visibleItems(group){return rowsOf(group).filter(row=>category==='전체'||row.category===category)}
+let viewMode='customer',lastView=null;
+function visibleItems(g){return g.items.map((text,i)=>({text,hidden:!!g.hidden?.[i]}))}
 function itemFields(text){
  const value=text.trim();
  const match=value.match(/^(.+?)[\s·.]*(\d+(?:,\d{3})*(?:\.\d+)?|\d+\/\d+)\s*(킬로그램|킬로|키로|그램|밀리리터|리터|박스|BOX|kg|mg|ml|ea|g|L|㎏|㎖|㎘|개|망|통|포기|포|봉지|봉|팩|단|병|판|상자|자루|묶음|마리|근|모|쌈|줄|벌|장|캔|롤|세트|말)?$/i);
@@ -105,14 +97,14 @@ function aggregateItems(groups){
   const [name,qty,rawUnit]=itemFields(row.text),value=quantityOf(qty);
   if(value===null){result.push(row);continue}
   const unit=normalizedUnit(rawUnit);
-  const key=JSON.stringify([row.category,name.normalize('NFC').replace(/\s+/g,' ').toLowerCase(),unit]);
+  const key=JSON.stringify([name.normalize('NFC').replace(/\s+/g,' ').toLowerCase(),unit]);
   if(!totals.has(key)){
-   const entry={category:row.category,name,unit,total:0};
+   const entry={name,unit,total:0};
    totals.set(key,entry);result.push(entry);
   }
   totals.get(key).total+=value;
  }
- return result.map(r=>r.text!==undefined?r:{category:r.category,fields:[r.name,new Intl.NumberFormat('en-US',{useGrouping:false,maximumFractionDigits:9}).format(r.total),r.unit]});
+ return result.map(r=>r.text!==undefined?r:{fields:[r.name,new Intl.NumberFormat('en-US',{useGrouping:false,maximumFractionDigits:9}).format(r.total),r.unit]});
 }
 function showItemTotals(groups){
  const target=el('orders'),items=aggregateItems(groups);
@@ -122,23 +114,17 @@ function showItemTotals(groups){
  }
 }
 function grouped(rows){
- const box=document.createElement('div');
- for(const c of ['야채','정육','기타']){
-  const selected=rows.filter(r=>r.category===c);if(!selected.length)continue;
-  const table=document.createElement('table');table.className='item-table';
-  if(category==='전체')table.createCaption().textContent=c;
-  const head=table.createTHead().insertRow();
-  for(const label of ['품목','수량','단위']){
-   const th=document.createElement('th');th.scope='col';th.textContent=label;head.append(th);
-  }
-  const body=table.createTBody();
-  for(const item of selected){
-   const tr=body.insertRow();
-   for(const field of (item.fields||itemFields(item.text)))tr.insertCell().textContent=field;
-  }
-  box.append(table);
+ const table=document.createElement('table');table.className='item-table';
+ const controls=rows.some(r=>r.toggle||r.hidden);
+ const head=table.createTHead().insertRow();
+ for(const label of ['품목','수량','단위',...(controls?['공개 설정']:[])]){const th=document.createElement('th');th.textContent=label;head.append(th)}
+ const body=table.createTBody();
+ for(const item of rows){
+  const tr=body.insertRow();
+  for(const field of item.fields||itemFields(item.text))tr.insertCell().textContent=field;
+  if(controls){const cell=tr.insertCell();if(item.toggle){const b=makeButton(item.hidden?'숨김 해제':'숨기기',()=>item.toggle(b));b.setAttribute('aria-pressed',String(item.hidden));cell.append(b)}else cell.textContent=item.hidden?'숨김':'공개'}
  }
- return box;
+ return table;
 }
 function display(target,groups){
  const previous=new Map([...target.querySelectorAll('details')].map(d=>[d.dataset.name,d.open]));
@@ -148,7 +134,7 @@ function display(target,groups){
  for(const [name,items] of byName){
   if(!items.length)continue;
   const d=document.createElement('details'),s=document.createElement('summary');
-  d.dataset.name=name;d.open=category!=='전체'||(previous.get(name)??true);s.textContent=name+' · '+items.length+'품목';
+  d.dataset.name=name;d.open=previous.get(name)??true;s.textContent=name+' · '+items.length+'품목';
   d.append(s,grouped(items));target.append(d);
  }
 }
@@ -158,7 +144,7 @@ function fillCustomers(rows){
  customer.replaceChildren(new Option('거래처 선택',''),...rows.map(r=>new Option(r.name,r.name)));
  customer.value=selected;
 }
-const pack=groups=>'dispatch-v2:'+JSON.stringify(groups.map(g=>({...g,categories:g.items.map(categoryOf)})));
+const pack=groups=>'dispatch-v2:'+JSON.stringify(groups.map(g=>({name:g.name,items:g.items,hidden:g.hidden||[]})));
 const itemLines=value=>value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
 el('add').onclick=async()=>{
  const name=el('nameInput').value.trim();if(!name)return;
@@ -169,9 +155,14 @@ let editing;
 function makeButton(label,action){
  const b=document.createElement('button');b.textContent=label;b.onclick=action;return b;
 }
-async function change(entry,items){
+async function change(entry,items,flags){
  const {row,index}=entry,groups=parse(row.body);
- if(items)groups[index].items=items;else groups.splice(index,1);
+ if(items){
+  const g=groups[index], masks=new Map();
+  g.items.forEach((line,i)=>{if(!masks.has(line))masks.set(line,[]);masks.get(line).push(!!g.hidden?.[i])});
+  g.hidden=flags??items.map(line=>masks.get(line)?.shift()??Boolean(g.hidden?.some(Boolean)));
+  g.items=items;
+ }else groups.splice(index,1);
  try{
   const done=await rpc('halla_dispatch_change',{msg_id:row.id,previous_body:row.body,new_body:groups.length?pack(groups):null});
   if(!done){alert('다른 곳에서 주문이 변경되었습니다. 최신 내역을 확인해주세요.');dialog.close()}
@@ -187,7 +178,10 @@ function customerOrders(rows){
   const name=group.name.trim();
   if(!customers.has(name))customers.set(name,{items:[],orders:[]});
   const customer=customers.get(name);
-  customer.items.push(...items);
+  customer.items.push(...items.map((item,i)=>({...item,toggle:async btn=>{
+   btn.disabled=true;const flags=items.map(r=>r.hidden);flags[i]=!flags[i];
+   try{await change({row,index},group.items,flags)}finally{btn.disabled=false}
+  }})));
   customer.orders.push({row,index,group});
  });
  return customers;
@@ -241,12 +235,12 @@ function renderView(){
  if(viewMode==='item'){
   ownerSnapshot='';showItemTotals(rows.flatMap(r=>parse(r.body)));
  }else if(owner){
-  const snapshot=JSON.stringify([date,viewMode,category,rows]);
+  const snapshot=JSON.stringify([date,viewMode,rows]);
   if(snapshot!==ownerSnapshot){showOwner(rows);ownerSnapshot=snapshot}
  }else{ownerSnapshot='';display(el('orders'),rows.flatMap(r=>parse(r.body)))}
  display(el('legacy'),legacy);el('legacy').hidden=!owner;
  const empty=!el('orders').childElementCount&&(!owner||!el('legacy').childElementCount);
- el('status').textContent=empty?(category==='전체'?'이 날짜에 공유된 주문이 없습니다.':category+' 품목이 없습니다.'):'';
+ el('status').textContent=empty?'이 날짜에 공유된 주문이 없습니다.':'';
 }
 el('viewFilters').onclick=event=>{
  const btn=event.target.closest('button[data-view]');if(!btn)return;
@@ -254,26 +248,21 @@ el('viewFilters').onclick=event=>{
  for(const b of el('viewFilters').children)b.setAttribute('aria-pressed',String(b===btn));
  renderView();
 };
-el('filters').onclick=event=>{
- const btn=event.target.closest('button');if(!btn)return;
- category=btn.textContent;
- for(const b of el('filters').children)b.setAttribute('aria-pressed',String(b===btn));
- renderView();
-};
 async function refresh(){
  const ticket=++seq, date=day.value;
  el('legacy').hidden=true;
  try{
-  let owner=false;
+  let role=null;
   if(session()?.access_token){
-   try{owner=(await rpc('halla_dispatch_role'))==='owner'}catch{}
+   try{role=await rpc('halla_dispatch_role')}catch{}
   }
   if(ticket!==seq)return;
+  const owner=role==='owner';
   day.min=owner?'':seoulToday();
   ownerAllowed=owner;openEditor.hidden=!owner;openEditor.disabled=!owner||busy||!catalogLoaded;el('login').hidden=owner;save.disabled=!owner||busy;updateDateButtons();
   if(!owner&&editor.open&&!busy)editor.close();
   if(!owner&&date<day.min){lastView=null;el('orders').replaceChildren();el('status').textContent='오늘 이후 출고분만 조회할 수 있습니다.';return}
-  const rows=owner?await rpc('halla_dispatch_owner_day',{day_key:date}):await request('/rest/v1/rpc/halla_dispatch_public_day',{day_key:date});
+  const rows=owner?await rpc('halla_dispatch_owner_day',{day_key:date}):role?await rpc('halla_dispatch_list',{day_key:date}):await request('/rest/v1/rpc/halla_dispatch_public_day',{day_key:date});
   if(ticket!==seq)return;
   if(owner){
    if(!catalogLoaded){fillCustomers(await rpc('halla_dispatch_customers',{}));catalogLoaded=true}
@@ -320,12 +309,25 @@ function confirmDuplicate(name,date,matches){
   el('duplicateCancel').focus();
  });
 }
+let draft;
+function previewOrder(name,date,items,flags){
+ const modal=el('preview');
+ el('previewName').textContent=date+' · '+name;
+ function draw(){el('previewRows').replaceChildren(grouped(items.map((text,i)=>({text,hidden:flags[i],toggle:()=>{flags[i]=!flags[i];draw()}}))))}
+ draw();modal.returnValue='back';el('back').onclick=()=>modal.close('back');el('commit').onclick=()=>modal.close('save');
+ return new Promise(resolve=>{modal.addEventListener('close',()=>resolve(modal.returnValue==='save'),{once:true});modal.showModal()})
+}
 save.onclick=async()=>{
  const items=itemLines(msg.value),date=day.value,name=customer.value;
  if(items[0]===name || items[0]==='['+name+']')items.shift();
- const message=pack([{name,items}]);
+
  if(!ownerAllowed||busy)return;
  if(!date||!name||!items.length){el('notice').textContent='출고일과 거래처별 상품을 입력해주세요.';return}
+ const key=JSON.stringify([date,name,items]);
+ const flags=draft?.key===key?draft.flags:items.map(()=>false);
+ draft={key,flags};
+ if(!(await previewOrder(name,date,items,flags)))return;
+ const message=pack([{name,items,hidden:flags}]);
  const isRetry=Boolean(retry&&retry.message===message&&retry.day_key===date);
  busy=true;save.disabled=true;msg.disabled=true;day.disabled=true;customer.disabled=true;el('add').disabled=true;el('nameInput').disabled=true;openEditor.disabled=true;el('closeEditor').disabled=true;updateDateButtons();
  let attempted=false;
@@ -339,7 +341,7 @@ save.onclick=async()=>{
   }
   el('notice').textContent='저장 중…';attempted=true;
   await rpc('halla_dispatch_save_confirmed',retry);
-  retry=null;msg.value='';el('notice').textContent='';el('saveNotice').textContent='주문을 공유 저장했습니다.';editor.close()
+  retry=null;draft=null;msg.value='';el('notice').textContent='';el('saveNotice').textContent='주문을 공유 저장했습니다.';editor.close()
  }
  catch{el('notice').textContent=attempted?'저장을 확인하지 못했습니다. 입력 내용 그대로 다시 저장해주세요.':'중복 주문을 확인하지 못했습니다. 저장하지 않았으니 다시 시도해주세요.'}
  finally{busy=false;msg.disabled=false;day.disabled=false;customer.disabled=false;el('add').disabled=false;el('nameInput').disabled=false;el('closeEditor').disabled=false;updateDateButtons();await refresh()}
