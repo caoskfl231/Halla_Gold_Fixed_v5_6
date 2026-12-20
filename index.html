@@ -1,16 +1,60 @@
 <!doctype html>
-<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>예약 출고 관리표</title>
-<style>*{box-sizing:border-box}html{color-scheme:dark}body{background:#101011;color:#fafafa;font:17px/1.55 system-ui,sans-serif;margin:0}main{max-width:660px;margin:auto;padding:20px 16px 60px}h1{font-size:26px}h2{font-size:20px}input,textarea,button{font:inherit;border-radius:12px;padding:12px}input,textarea,details{background:#202022;border:1px solid #494949;color:inherit}textarea,button{width:100%}textarea{margin:8px 0;resize:vertical}button{background:#ffda45;color:#171717;font-weight:bold;border:0}button:disabled{opacity:.6}details{padding:12px 15px;border-radius:12px;margin:8px 0}summary{cursor:pointer;font-weight:700}ul{padding-left:22px}p,small{color:#ccc}a{color:#ffda45}select,dialog{background:#202022;color:#fff;border:1px solid #555;border-radius:12px;padding:12px;font:inherit}select{width:100%}dialog{width:min(92vw,480px)}dialog::backdrop{background:#000a}.buttons{display:flex;gap:6px;margin:8px 0}.buttons input{min-width:0;flex:1}.buttons button{width:auto}.swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px 0;border-radius:12px;background:#222}.entry{flex:0 0 100%;scroll-snap-align:start;padding:12px;display:flex;align-items:start;justify-content:space-between}.entry p{white-space:pre-line;margin:4px 0}.entry button,.actions button{width:auto}.actions{display:flex;gap:4px;padding:6px;scroll-snap-align:end}.actions button:last-child{background:#a33333;color:white}#viewFilters,#filters{display:flex;gap:6px;margin:8px 0}#viewFilters button,#filters button{background:#29292c;color:white;padding:10px 4px}#viewFilters button[aria-pressed=true],#filters button[aria-pressed=true]{background:#ffda45;color:#171717}#viewFilters button{padding:12px 4px}.item-total{padding:12px 15px;background:#202022;border:1px solid #494949;border-radius:12px;margin:8px 0}.entry>div:first-child{flex:1;min-width:0}.item-table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-variant-numeric:tabular-nums}.item-table caption{text-align:left;font-weight:bold;color:#ffda45}.item-table td,.item-table th{padding:5px 6px;text-align:left;border-bottom:1px solid #444}.item-table th{color:#ccc;font-size:.85em}.item-table td:first-child{overflow-wrap:anywhere}.item-table td:nth-child(n+2){white-space:nowrap}.order-actions{flex:0 0 90%;scroll-snap-align:end;align-self:center;padding:8px}.order-actions>div{display:flex;gap:6px;align-items:center;padding:4px}.order-actions span{flex:1;min-width:0;overflow-wrap:anywhere}.order-actions button{width:auto}.order-actions button:last-child{background:#a33333;color:white}</style>
-<main><h1>예약 출고 관리표</h1><label>출고일 <input id="day" type="date" required></label>
-<section id="editor" hidden><h2>주문 등록</h2><label for="customer">거래처 선택</label><select id="customer"><option value="">거래처 선택</option></select>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>할라발주서</title>
+<style>*{box-sizing:border-box}html{color-scheme:dark}body{background:#101011;color:#fafafa;font:17px/1.55 system-ui,sans-serif;margin:0}main{max-width:660px;margin:auto;padding:20px 16px 60px}h1{font-size:26px}h2{font-size:20px}input,textarea,button{font:inherit;border-radius:12px;padding:12px}input,textarea,details{background:#202022;border:1px solid #494949;color:inherit}textarea,button{width:100%}textarea{margin:8px 0;resize:vertical}button{background:#ffda45;color:#171717;font-weight:bold;border:0}button:disabled{opacity:.6}details{padding:12px 15px;border-radius:12px;margin:8px 0}summary{cursor:pointer;font-weight:700}ul{padding-left:22px}p,small{color:#ccc}a{color:#ffda45}select,dialog{background:#202022;color:#fff;border:1px solid #555;border-radius:12px;padding:12px;font:inherit}select{width:100%}dialog{width:min(92vw,480px)}dialog::backdrop{background:#000a}.buttons{display:flex;gap:6px;margin:8px 0}.buttons input{min-width:0;flex:1}.buttons button{width:auto}.swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px 0;border-radius:12px;background:#222}.entry{flex:0 0 100%;scroll-snap-align:start;padding:12px;display:flex;align-items:start;justify-content:space-between}.entry p{white-space:pre-line;margin:4px 0}.entry button,.actions button{width:auto}.actions{display:flex;gap:4px;padding:6px;scroll-snap-align:end}.actions button:last-child{background:#a33333;color:white}#viewFilters,#filters{display:flex;gap:6px;margin:8px 0}#viewFilters button,#filters button{background:#29292c;color:white;padding:10px 4px}#viewFilters button[aria-pressed=true],#filters button[aria-pressed=true]{background:#ffda45;color:#171717}#viewFilters button{padding:12px 4px}.item-total{padding:12px 15px;background:#202022;border:1px solid #494949;border-radius:12px;margin:8px 0}.entry>div:first-child{flex:1;min-width:0}.item-table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-variant-numeric:tabular-nums}.item-table caption{text-align:left;font-weight:bold;color:#ffda45}.item-table td,.item-table th{padding:5px 6px;text-align:left;border-bottom:1px solid #444}.item-table th{color:#ccc;font-size:.85em}.item-table td:first-child{overflow-wrap:anywhere}.item-table td:nth-child(n+2){white-space:nowrap}.order-actions{flex:0 0 90%;scroll-snap-align:end;align-self:center;padding:8px}.order-actions>div{display:flex;gap:6px;align-items:center;padding:4px}.order-actions span{flex:1;min-width:0;overflow-wrap:anywhere}.order-actions button{width:auto}.order-actions button:last-child{background:#a33333;color:white} 
+:root{--bg:#111318;--panel:#1d2026;--line:#373b44;--gold:#e5bf65;--muted:#a6abb5}
+html{color-scheme:dark}body{background:var(--bg);font:16px/1.5 system-ui,sans-serif;color:#f7f7f8}
+main{padding:max(16px,env(safe-area-inset-top)) 14px 60px;max-width:580px}h1{font-size:24px;letter-spacing:-.045em;margin:0 0 14px}h2{font-size:19px;margin:0}
+button,input,select,textarea{font-size:16px;border-radius:9px}button{background:var(--gold);color:#181510;padding:10px 12px;font-weight:650}button:disabled{opacity:.45}input,textarea,select,details,dialog{background:var(--panel);border-color:var(--line)}
+[hidden]{display:none!important}
+.date-bar{display:flex;align-items:center;gap:6px;padding:5px;background:#22252c;border-radius:12px;margin-bottom:12px}
+.date-bar button{width:42px;min-height:42px;background:transparent;color:var(--muted);font-size:25px;line-height:1;padding:0}
+.date-bar input{flex:1;min-width:0;width:100%;height:42px;padding:6px 4px;text-align:center;background:transparent;color:#fff;border:0;font-weight:650;font-variant-numeric:tabular-nums}
+.date-bar input::-webkit-date-and-time-value{text-align:center}
+#openEditor{min-height:44px;margin:0 0 10px;font-size:16px}
+#viewFilters{gap:0;border-bottom:1px solid var(--line);margin:0 0 12px}
+#viewFilters button{background:transparent!important;border-radius:0;color:var(--muted);font-size:16px;padding:12px 4px;border-bottom:2px solid transparent}
+#viewFilters button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#filters{gap:6px;margin:0 0 14px}#filters button{background:#242830;color:#b8bec8;border-radius:99px;font-size:15px;padding:8px 4px}
+#filters button[aria-pressed=true]{background:var(--gold);color:#181510}
+#status,#saveNotice{font-size:14px;margin:8px 0;color:var(--muted)}#status:empty,#saveNotice:empty,#notice:empty{display:none}
+.swipe,.item-total,#orders details,#legacy details{background:var(--panel);border:1px solid #30343b;border-radius:12px;margin:0 0 10px}
+.entry{display:block;padding:12px}.entry>div:first-child{width:100%}
+.order-head{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.order-head strong{font-size:17px;flex:1;min-width:0;overflow-wrap:anywhere}.order-head small{color:var(--muted);font-size:12px;white-space:nowrap}
+.entry .more-button{background:transparent;color:var(--muted);font-size:22px;line-height:1;padding:4px 8px;min-width:36px;min-height:36px}
+.item-table{margin:5px 0 12px;table-layout:fixed}.item-table:last-child{margin-bottom:0}
+.item-table caption{color:var(--gold);font-size:13px;margin-bottom:2px}
+.item-table td,.item-table th{padding:7px 3px;border-color:#30343b;font-size:15px}
+.item-table th{font-size:12px;color:var(--muted);font-weight:500}
+.item-table td:nth-child(1),.item-table th:nth-child(1){width:60%}
+.item-table td:nth-child(2),.item-table th:nth-child(2){text-align:right;width:23%;font-weight:650}
+.item-table td:nth-child(3),.item-table th:nth-child(3){text-align:right;width:17%;color:var(--muted)}
+.item-table tbody tr:last-child td{border-bottom:0}
+.item-total{padding:12px}
+#orders details,#legacy details{padding:12px}
+#editor,#editDialog{width:min(calc(100% - 28px),480px);max-height:calc(100dvh - 32px);padding:18px;border:1px solid #434852;border-radius:16px;background:#1d2026;color:#fff;overflow:auto}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.modal-head button{width:36px;height:36px;padding:0;font-size:22px;background:#2c3038;color:white}
+#editor label,#editDialog label{font-size:14px;color:#c4c8cf;display:block;margin:8px 0 5px}
+#editor select{height:44px;padding:8px}
+#newCustomer{margin:10px 0;padding:8px 10px;border-radius:9px;background:#242830}
+#newCustomer summary{font-size:14px;color:var(--gold)}#editor textarea{min-height:128px;background:#242830;margin:0 0 12px}
+#editor #save{min-height:44px}#notice{font-size:13px;color:var(--muted)}
+#editorDate{font-size:13px;color:var(--muted);margin:0 0 12px}
+a#login{display:inline-block;margin:10px 0;color:var(--gold)}
+@media(max-width:340px){main{padding-left:10px;padding-right:10px}#viewFilters button{font-size:14px}}
+</style>
+<main><h1>할라발주서</h1><div class="date-bar"><button id="prevDay" type="button" aria-label="이전 출고일">‹</button><input id="day" type="date" aria-label="출고일" required><button id="nextDay" type="button" aria-label="다음 출고일">›</button></div>
+<button id="openEditor" type="button" hidden disabled>＋ 주문 등록</button><p id="saveNotice" role="status"></p>
+<dialog id="editor" aria-labelledby="editorTitle"><div class="modal-head"><h2 id="editorTitle">주문 등록</h2><button id="closeEditor" type="button" aria-label="주문 등록 닫기">×</button></div><p id="editorDate"></p><label for="customer">거래처 선택</label><select id="customer"><option value="">거래처 선택</option></select>
 <details id="newCustomer"><summary>거래처 등록</summary><div class="buttons"><input id="nameInput" maxlength="120" aria-label="새 거래처명" placeholder="새 거래처명"><button id="add">등록</button></div></details>
 <label for="msg">주문 품목</label><textarea id="msg" rows="4" maxlength="25000" placeholder="깐양배추 1통&#10;대파 2단"></textarea><button id="save" disabled>공유 저장</button><p id="notice" role="status"></p>
-</section><h2>주문 조회</h2><div id="viewFilters" role="group" aria-label="조회 방식"><button type="button" data-view="customer" aria-pressed="true">거래처별조회</button><button type="button" data-view="item" aria-pressed="false">품목별조회</button></div><div id="filters" role="group" aria-label="품목 분류"><button type="button" aria-pressed="false">야채</button><button type="button" aria-pressed="false">정육</button><button type="button" aria-pressed="false">기타</button><button type="button" aria-pressed="true">전체</button></div><p id="status" role="status">불러오는 중…</p><div id="orders"></div><a href="login.html" id="login">사장님 로그인</a><div id="legacy"></div><dialog id="editDialog"><h2 id="editTitle">주문 수정</h2><label>주문 품목<textarea id="edited" rows="6" maxlength="25000"></textarea></label><div class="buttons"><button id="apply">수정 저장</button><button id="cancel">닫기</button></div></dialog></main>
+</dialog><div id="viewFilters" role="group" aria-label="조회 방식"><button type="button" data-view="customer" aria-pressed="true">거래처별조회</button><button type="button" data-view="item" aria-pressed="false">품목별조회</button></div><div id="filters" role="group" aria-label="품목 분류"><button type="button" aria-pressed="false">야채</button><button type="button" aria-pressed="false">정육</button><button type="button" aria-pressed="false">기타</button><button type="button" aria-pressed="true">전체</button></div><p id="status" role="status">불러오는 중…</p><div id="orders"></div><a href="login.html" id="login">사장님 로그인</a><div id="legacy"></div><dialog id="editDialog"><h2 id="editTitle">주문 수정</h2><label>주문 품목<textarea id="edited" rows="6" maxlength="25000"></textarea></label><div class="buttons"><button id="apply">수정 저장</button><button id="cancel">닫기</button></div></dialog></main>
 <script type="importmap">{"imports":{"/halla-reservation-manager/js/business-context.js":"/halla-reservation-manager/js/business-context.js?v=dispatch-scope-1"}}</script>
 <script type="module">
 import {rpc,session,request} from '/halla-reservation-manager/js/cloud-session.js?v=business-01';
 const el=id=>document.getElementById(id);
-const day=el('day'), msg=el('msg'), save=el('save');
+const day=el('day'), msg=el('msg'), save=el('save'), editor=el('editor'), openEditor=el('openEditor');
 const seoulToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
 day.value=seoulToday();
 const known=['곤드레','태양','북경오리','소매'];
@@ -95,14 +139,14 @@ function grouped(rows){
  return box;
 }
 function display(target,groups){
- const open=new Set([...target.querySelectorAll('details[open]')].map(d=>d.dataset.name));
+ const previous=new Map([...target.querySelectorAll('details')].map(d=>[d.dataset.name,d.open]));
  const byName=new Map();
  for(const g of groups){if(!byName.has(g.name))byName.set(g.name,[]);byName.get(g.name).push(...visibleItems(g))}
  target.replaceChildren();
  for(const [name,items] of byName){
   if(!items.length)continue;
   const d=document.createElement('details'),s=document.createElement('summary');
-  d.dataset.name=name;d.open=category!=='전체'||open.has(name);s.textContent=name+' · '+items.length+'품목';
+  d.dataset.name=name;d.open=category!=='전체'||(previous.get(name)??true);s.textContent=name+' · '+items.length+'품목';
   d.append(s,grouped(items));target.append(d);
  }
 }
@@ -152,9 +196,10 @@ function showOwner(rows){
   const wrap=document.createElement('div'),face=document.createElement('div'),actions=document.createElement('div');
   wrap.className='swipe';face.className='entry';actions.className='order-actions';
   const info=document.createElement('div'),title=document.createElement('strong');
-  title.textContent=name;info.append(title,grouped(customer.items));
+  title.textContent=name;
+  const header=document.createElement('div'),count=document.createElement('small');header.className='order-head';count.textContent=customer.items.length+'품목';header.append(title,count);
   const more=makeButton('⋯',()=>wrap.scrollTo({left:wrap.scrollWidth,behavior:'smooth'}));
-  more.setAttribute('aria-label',name+' 주문 수정 또는 삭제');face.append(info,more);
+  more.setAttribute('aria-label',name+' 주문 수정 또는 삭제');more.className='more-button';header.append(more);info.append(header,grouped(customer.items));face.append(info);
   for(const entry of customer.orders){
    const group=entry.group,line=document.createElement('div'),label=document.createElement('span');
    label.textContent=group.items.join(', ');
@@ -168,7 +213,26 @@ function showOwner(rows){
 el('apply').onclick=async()=>{const items=itemLines(el('edited').value);if(!items.length){el('edited').focus();return}el('apply').disabled=true;try{await change(editing,items)}finally{el('apply').disabled=false}};
 el('cancel').onclick=()=>dialog.close();
 let catalogLoaded=false, ownerSnapshot='';
-let seq=0, busy=false, retry;
+let seq=0, busy=false, retry, ownerAllowed=false;
+function updateDateButtons(){
+ el('prevDay').disabled=busy||!day.value||Boolean(day.min&&day.value<=day.min);
+ el('nextDay').disabled=busy||!day.value;
+}
+function moveDay(offset){
+ if(busy||!day.value)return;
+ const date=new Date(day.value+'T00:00:00Z');date.setUTCDate(date.getUTCDate()+offset);
+ const next=date.toISOString().slice(0,10);if(day.min&&next<day.min)return;
+ day.value=next;day.onchange();
+}
+el('prevDay').onclick=()=>moveDay(-1);el('nextDay').onclick=()=>moveDay(1);
+openEditor.onclick=()=>{
+ if(!ownerAllowed||busy||!day.value||editor.open)return;
+ el('editorDate').textContent='출고일 '+day.value.replace(/-/g,'.');
+ el('saveNotice').textContent='';editor.showModal();
+};
+el('closeEditor').onclick=()=>{if(!busy)editor.close()};
+editor.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+
 function renderView(){
  if(!lastView||lastView.date!==day.value)return;
  const {owner,date,rows,legacy}=lastView;
@@ -204,13 +268,15 @@ async function refresh(){
   }
   if(ticket!==seq)return;
   day.min=owner?'':seoulToday();
-  el('editor').hidden=!owner;el('login').hidden=owner;save.disabled=!owner||busy;
+  ownerAllowed=owner;openEditor.hidden=!owner;openEditor.disabled=!owner||busy||!catalogLoaded;el('login').hidden=owner;save.disabled=!owner||busy;updateDateButtons();
+  if(!owner&&editor.open&&!busy)editor.close();
   if(!owner&&date<day.min){lastView=null;el('orders').replaceChildren();el('status').textContent='오늘 이후 출고분만 조회할 수 있습니다.';return}
   const rows=owner?await rpc('halla_dispatch_owner_day',{day_key:date}):await request('/rest/v1/rpc/halla_dispatch_public_day',{day_key:date});
   if(ticket!==seq)return;
   if(owner){
    if(!catalogLoaded){fillCustomers(await rpc('halla_dispatch_customers',{}));catalogLoaded=true}
    if(ticket!==seq)return;
+   openEditor.disabled=busy;
   }
   const records=owner?JSON.parse(localStorage.getItem('halla_reservations_v1')||'[]'):[];
   lastView={owner,date,rows,legacy:records.filter(r=>r.deliveryDate===date).map(r=>({name:r.customerName+' (이 기기 기존 예약)',items:(r.items||[]).map(i=>i.productName)}))};
@@ -221,13 +287,14 @@ save.onclick=async()=>{
  const items=itemLines(msg.value),date=day.value,name=customer.value;
  if(items[0]===name || items[0]==='['+name+']')items.shift();
  const message=pack([{name,items}]);
+ if(!ownerAllowed||busy)return;
  if(!date||!name||!items.length){el('notice').textContent='출고일과 거래처별 상품을 입력해주세요.';return}
  if(!retry||retry.message!==message||retry.day_key!==date)retry={msg_id:crypto.randomUUID(),day_key:date,message};
- busy=true;save.disabled=true;msg.disabled=true;day.disabled=true;
- try{await rpc('halla_dispatch_save_confirmed',retry);retry=null;msg.value='';el('notice').textContent='직원이 볼 수 있도록 저장했습니다.'}
+ busy=true;save.disabled=true;msg.disabled=true;day.disabled=true;openEditor.disabled=true;el('closeEditor').disabled=true;updateDateButtons();
+ try{await rpc('halla_dispatch_save_confirmed',retry);retry=null;msg.value='';el('notice').textContent='';el('saveNotice').textContent='주문을 공유 저장했습니다.';editor.close()}
  catch{el('notice').textContent='저장을 확인하지 못했습니다. 입력 내용 그대로 다시 저장해주세요.'}
- finally{busy=false;msg.disabled=false;day.disabled=false;await refresh()}
+ finally{busy=false;msg.disabled=false;day.disabled=false;el('closeEditor').disabled=false;updateDateButtons();await refresh()}
 };
-day.onchange=()=>{lastView=null;ownerSnapshot='';el('orders').replaceChildren();el('notice').textContent='';refresh()};
+day.onchange=()=>{updateDateButtons();el('saveNotice').textContent='';lastView=null;ownerSnapshot='';el('orders').replaceChildren();el('notice').textContent='';refresh()};
 window.addEventListener('focus',refresh);setInterval(()=>{if(!document.hidden)refresh()},15000);refresh();
 </script></html>
