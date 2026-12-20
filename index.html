@@ -4,7 +4,7 @@
 <main><h1>예약 출고 관리표</h1><label>출고일 <input id="day" type="date" required></label>
 <h2><label for="msg">메시지로 예약 등록</label></h2><small>거래처 이름 아래에 상품을 한 줄씩 적어주세요. 새 거래처는 [거래처명]으로 입력하세요.</small>
 <textarea id="msg" rows="8" maxlength="30000" placeholder="곤드레&#10;깐양배추1&#10;대파 2단&#10;태양&#10;순두부"></textarea><button id="save" disabled>공유 저장</button><p id="notice" role="status"></p>
-<h2>거래처별 주문</h2><p id="status" role="status">불러오는 중…</p><div id="orders"></div><a href="/halla-reservation-manager/login.html" id="login">할라 장부 로그인</a><div id="legacy"></div></main>
+<h2>거래처별 주문</h2><p id="status" role="status">불러오는 중…</p><div id="orders"></div><a href="login.html" id="login">할라 장부 로그인</a><div id="legacy"></div></main>
 <script type="module">
 import {rpc,session} from '/halla-reservation-manager/js/cloud-session.js?v=business-01';
 const el=id=>document.getElementById(id);
