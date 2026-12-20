@@ -75,11 +75,17 @@ function parse(value){
 let viewMode='customer',lastView=null;
 function visibleItems(g){return g.items.map((text,i)=>({text,hidden:!!g.hidden?.[i]}))}
 function storedLine(text){return text.replace(/(\d\s*)(?:킬로그램|킬로|키로)/g,'$1kg')}
+function lineText(text){return text.replace(/^(메모|품목)\s*[:：]\s*/,'').trim()}
 function customerNote(text){
- return !/\d/.test(text)&&/^(?:(?:사장님|대표님)[ ,.!~]*)?(?:안녕|안녕하세요|수고하세요|감사합니다|부탁드립니다|잘 부탁|내일(?:\s|$))/.test(text.trim())
+ if(/^메모\s*[:：]/.test(text))return true;
+ if(/^품목\s*[:：]/.test(text))return false;
+ const line=text.trim();
+ if(/^(?:사장님|대표님|안녕|수고|감사|부탁|잘\s*부탁|연락처|주소\s*[:：]|배송지|배송\s*요청|요청사항|공동현관|비밀번호|결제\s*방법)/.test(line))return true;
+ if(splitItem(line).fields[1]!=='—' && /\d\s*(?:kg|키로|킬로|개|망|통|팩|박스|단|병|봉|판|그램|g|포기|마리)/i.test(line))return false;
+ return /(?:주세요|주셔요|주십시오|부탁|합니다|드립니다|바랍니다|할게요|할께요|입니다|이에요|예요|하세요|해요|없어요|있어요|됐어요|문\s*앞|도착\s*전|배송\s*전|연락\s*후|전화\s*후|오전\s*\d|오후\s*\d|\d+\s*시(?:까지|에|경)|입금\s*완료|현장\s*결제)/.test(line)||/^(?:내일|오늘|모레|오전|오후)(?:\s|$)/.test(line);
 }
 function splitItem(text){
- const value=storedLine(text.trim());
+ const value=storedLine(lineText(text));
  const matches=[...value.matchAll(/(\d+\/\d+|\d+(?:,\d{3})*(?:\.\d+)?)\s*(킬로그램|킬로|키로|그램|밀리리터|리터|박스|BOX|kg|mg|ml|ea|g|L|㎏|㎖|㎘|개|망|통|포기|포|봉지|봉|팩|단|병|판|상자|자루|묶음|마리|근|모|쌈|줄|벌|장|캔|롤|세트|말)(?=$|[\s(（,가-힣])/gi)];
  const m=matches.at(-1);
  if(m&&m.index>0){
@@ -130,22 +136,24 @@ function grouped(rows){
  if(controls)table.classList.add('with-visibility');
  const head=table.createTHead().insertRow();
  for(const label of ['품목','수량','단위',...(controls?['공개 설정']:[])]){const th=document.createElement('th');th.textContent=label;head.append(th)}
- const box=document.createElement('div'),body=table.createTBody();
+ const box=document.createElement('div'),notes=document.createElement('div'),body=table.createTBody();
  function visibility(cell,item){
   if(item.toggle){const b=makeButton(item.hidden?'숨김 해제':'숨기기',()=>item.toggle(b));b.setAttribute('aria-pressed',String(item.hidden));cell.append(b)}
   else cell.textContent=item.hidden?'숨김':'공개';
  }
  for(const item of rows){
   if(item.text&&customerNote(item.text)){
-   const p=document.createElement('div');p.className='dispatch-note';p.textContent=item.text;
+   const p=document.createElement('div');p.className='dispatch-note';p.textContent=lineText(item.text);if(item.flip)p.append(makeButton('품목으로',item.flip));
    if(item.toggle||item.hidden){const actions=document.createElement('span');visibility(actions,item);p.append(actions)}
-   box.append(p);continue;
+   notes.append(p);continue;
   }
   const tr=body.insertRow(),parsed=item.fields?item:splitItem(item.text);
   for(const field of parsed.fields)tr.insertCell().textContent=field;
   if(parsed.note){const small=document.createElement('small');small.className='line-note';small.textContent=parsed.note;tr.cells[0].append(small)}
+  if(item.flip)tr.cells[0].append(makeButton('메모로',item.flip));
   if(controls)visibility(tr.insertCell(),item);
  }
+ if(notes.childElementCount){const heading=document.createElement('small');heading.textContent='메모';box.append(heading,notes)}
  if(body.rows.length)box.append(table);
  return box;
 }
@@ -336,7 +344,7 @@ let draft;
 function previewOrder(name,date,items,flags){
  const modal=el('preview');
  el('previewName').textContent=date+' · '+name;
- function draw(){el('previewRows').replaceChildren(grouped(items.map((text,i)=>({text,hidden:flags[i],toggle:()=>{flags[i]=!flags[i];draw()}}))))}
+ function draw(){el('previewRows').replaceChildren(grouped(items.map((text,i)=>({text,hidden:flags[i],flip:()=>{items[i]=(customerNote(text)?'품목: ':'메모: ')+lineText(text);draw()},toggle:()=>{flags[i]=!flags[i];draw()}}))))}
  draw();modal.returnValue='back';el('back').onclick=()=>modal.close('back');el('commit').onclick=()=>modal.close('save');
  return new Promise(resolve=>{modal.addEventListener('close',()=>resolve(modal.returnValue==='save'),{once:true});modal.showModal()})
 }
