@@ -43,13 +43,15 @@ button,input,select,textarea{font-size:16px;border-radius:9px}button{background:
 #editorDate{font-size:13px;color:var(--muted);margin:0 0 12px}
 a#login{display:inline-block;margin:10px 0;color:var(--gold)}
 @media(max-width:340px){main{padding-left:10px;padding-right:10px}#viewFilters button{font-size:14px}}
+#duplicateDialog{width:min(calc(100% - 28px),440px);max-height:calc(100dvh - 32px);padding:18px;border:1px solid #66542c;border-radius:16px;background:#1d2026;color:#fff;overflow:auto}
+#duplicateDialog h2{color:var(--gold)}#duplicateContext{font-size:14px;color:var(--muted)}#duplicateItems{max-height:220px;overflow:auto;margin:10px 0;padding:12px 12px 12px 28px;border-radius:9px;background:#272a30}#duplicateDialog .buttons>button{flex:1;min-height:44px}#duplicateCancel{background:#30343b;color:#fff}
 </style>
 <main><h1>할라발주서</h1><div class="date-bar"><button id="prevDay" type="button" aria-label="이전 출고일">‹</button><input id="day" type="date" aria-label="출고일" required><button id="nextDay" type="button" aria-label="다음 출고일">›</button></div>
 <button id="openEditor" type="button" hidden disabled>＋ 주문 등록</button><p id="saveNotice" role="status"></p>
 <dialog id="editor" aria-labelledby="editorTitle"><div class="modal-head"><h2 id="editorTitle">주문 등록</h2><button id="closeEditor" type="button" aria-label="주문 등록 닫기">×</button></div><p id="editorDate"></p><label for="customer">거래처 선택</label><select id="customer"><option value="">거래처 선택</option></select>
 <details id="newCustomer"><summary>거래처 등록</summary><div class="buttons"><input id="nameInput" maxlength="120" aria-label="새 거래처명" placeholder="새 거래처명"><button id="add">등록</button></div></details>
 <label for="msg">주문 품목</label><textarea id="msg" rows="4" maxlength="25000" placeholder="깐양배추 1통&#10;대파 2단"></textarea><button id="save" disabled>공유 저장</button><p id="notice" role="status"></p>
-</dialog><div id="viewFilters" role="group" aria-label="조회 방식"><button type="button" data-view="customer" aria-pressed="true">거래처별조회</button><button type="button" data-view="item" aria-pressed="false">품목별조회</button></div><div id="filters" role="group" aria-label="품목 분류"><button type="button" aria-pressed="false">야채</button><button type="button" aria-pressed="false">정육</button><button type="button" aria-pressed="false">기타</button><button type="button" aria-pressed="true">전체</button></div><p id="status" role="status">불러오는 중…</p><div id="orders"></div><a href="login.html" id="login">사장님 로그인</a><div id="legacy"></div><dialog id="editDialog"><h2 id="editTitle">주문 수정</h2><label>주문 품목<textarea id="edited" rows="6" maxlength="25000"></textarea></label><div class="buttons"><button id="apply">수정 저장</button><button id="cancel">닫기</button></div></dialog></main>
+</dialog><div id="viewFilters" role="group" aria-label="조회 방식"><button type="button" data-view="customer" aria-pressed="true">거래처별조회</button><button type="button" data-view="item" aria-pressed="false">품목별조회</button></div><div id="filters" role="group" aria-label="품목 분류"><button type="button" aria-pressed="false">야채</button><button type="button" aria-pressed="false">정육</button><button type="button" aria-pressed="false">기타</button><button type="button" aria-pressed="true">전체</button></div><p id="status" role="status">불러오는 중…</p><div id="orders"></div><a href="login.html" id="login">사장님 로그인</a><div id="legacy"></div><dialog id="editDialog"><h2 id="editTitle">주문 수정</h2><label>주문 품목<textarea id="edited" rows="6" maxlength="25000"></textarea></label><div class="buttons"><button id="apply">수정 저장</button><button id="cancel">닫기</button></div></dialog><dialog id="duplicateDialog" aria-labelledby="duplicateTitle"><div class="modal-head"><h2 id="duplicateTitle">중복 주문 확인</h2></div><p id="duplicateContext"></p><ul id="duplicateItems"></ul><p>동일한 주문이 있습니다. 실제 추가 주문인 경우에만 등록해 주세요.</p><div class="buttons"><button type="button" id="duplicateCancel">등록 취소</button><button type="button" id="duplicateProceed">추가 등록</button></div></dialog></main>
 <script type="importmap">{"imports":{"/halla-reservation-manager/js/business-context.js":"/halla-reservation-manager/js/business-context.js?v=dispatch-scope-1"}}</script>
 <script type="module">
 import {rpc,session,request} from '/halla-reservation-manager/js/cloud-session.js?v=business-01';
@@ -283,17 +285,64 @@ async function refresh(){
   renderView();
  }catch{if(ticket===seq){lastView=null;ownerSnapshot='';el('orders').replaceChildren();el('status').textContent='주문 내역을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.'}}
 }
+function duplicateTextKey(text){
+ const [name,qty,unit]=itemFields(text),number=quantityOf(qty);
+ const normalized=value=>value.normalize('NFC').trim().replace(/\s+/g,'').toLowerCase();
+ return number===null?JSON.stringify(['text',normalized(text)]):JSON.stringify(['item',normalized(name),number,normalizedUnit(unit)]);
+}
+function findDuplicateItems(rows,name,items){
+ const norm=value=>value.normalize('NFC').trim().replace(/\s+/g,'').toLowerCase();
+ const existing=new Set();
+ for(const row of rows)for(const group of parse(row.body)){
+  if(norm(group.name)!==norm(name))continue;
+  for(const item of group.items)existing.add(duplicateTextKey(item));
+ }
+ const seen=new Set(),warnings=new Map();
+ for(const item of items){
+  const key=duplicateTextKey(item);
+  if(existing.has(key))warnings.set(key,item+' (이미 등록됨)');
+  else if(seen.has(key))warnings.set(key,item+' (이번 입력에 반복됨)');
+  seen.add(key);
+ }
+ return [...warnings.values()];
+}
+function confirmDuplicate(name,date,matches){
+ const dialog=el('duplicateDialog'),list=el('duplicateItems');
+ el('duplicateContext').textContent=date+' · '+name;
+ list.replaceChildren(...matches.map(text=>{const li=document.createElement('li');li.textContent=text;return li}));
+ return new Promise(resolve=>{
+  dialog.returnValue='cancel';
+  const done=()=>{resolve(dialog.returnValue==='proceed')};
+  dialog.addEventListener('close',done,{once:true});
+  el('duplicateCancel').onclick=()=>dialog.close('cancel');
+  el('duplicateProceed').onclick=()=>dialog.close('proceed');
+  dialog.showModal();
+  el('duplicateCancel').focus();
+ });
+}
 save.onclick=async()=>{
  const items=itemLines(msg.value),date=day.value,name=customer.value;
  if(items[0]===name || items[0]==='['+name+']')items.shift();
  const message=pack([{name,items}]);
  if(!ownerAllowed||busy)return;
  if(!date||!name||!items.length){el('notice').textContent='출고일과 거래처별 상품을 입력해주세요.';return}
- if(!retry||retry.message!==message||retry.day_key!==date)retry={msg_id:crypto.randomUUID(),day_key:date,message};
- busy=true;save.disabled=true;msg.disabled=true;day.disabled=true;openEditor.disabled=true;el('closeEditor').disabled=true;updateDateButtons();
- try{await rpc('halla_dispatch_save_confirmed',retry);retry=null;msg.value='';el('notice').textContent='';el('saveNotice').textContent='주문을 공유 저장했습니다.';editor.close()}
- catch{el('notice').textContent='저장을 확인하지 못했습니다. 입력 내용 그대로 다시 저장해주세요.'}
- finally{busy=false;msg.disabled=false;day.disabled=false;el('closeEditor').disabled=false;updateDateButtons();await refresh()}
+ const isRetry=Boolean(retry&&retry.message===message&&retry.day_key===date);
+ busy=true;save.disabled=true;msg.disabled=true;day.disabled=true;customer.disabled=true;el('add').disabled=true;el('nameInput').disabled=true;openEditor.disabled=true;el('closeEditor').disabled=true;updateDateButtons();
+ let attempted=false;
+ try{
+  if(!isRetry){
+   el('notice').textContent='중복 주문 확인 중…';
+   const current=await rpc('halla_dispatch_owner_day',{day_key:date});
+   const matches=findDuplicateItems(current,name,items);
+   if(matches.length&&!(await confirmDuplicate(name,date,matches))){el('notice').textContent='등록을 취소했습니다. 기존 주문은 변경되지 않았습니다.';return}
+   retry={msg_id:crypto.randomUUID(),day_key:date,message};
+  }
+  el('notice').textContent='저장 중…';attempted=true;
+  await rpc('halla_dispatch_save_confirmed',retry);
+  retry=null;msg.value='';el('notice').textContent='';el('saveNotice').textContent='주문을 공유 저장했습니다.';editor.close()
+ }
+ catch{el('notice').textContent=attempted?'저장을 확인하지 못했습니다. 입력 내용 그대로 다시 저장해주세요.':'중복 주문을 확인하지 못했습니다. 저장하지 않았으니 다시 시도해주세요.'}
+ finally{busy=false;msg.disabled=false;day.disabled=false;customer.disabled=false;el('add').disabled=false;el('nameInput').disabled=false;el('closeEditor').disabled=false;updateDateButtons();await refresh()}
 };
 day.onchange=()=>{updateDateButtons();el('saveNotice').textContent='';lastView=null;ownerSnapshot='';el('orders').replaceChildren();el('notice').textContent='';refresh()};
 window.addEventListener('focus',refresh);setInterval(()=>{if(!document.hidden)refresh()},15000);refresh();
