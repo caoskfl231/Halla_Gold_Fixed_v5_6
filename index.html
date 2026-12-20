@@ -45,7 +45,7 @@ a#login{display:inline-block;margin:10px 0;color:var(--gold)}
 @media(max-width:340px){main{padding-left:10px;padding-right:10px}#viewFilters button{font-size:14px}}
 #duplicateDialog{width:min(calc(100% - 28px),440px);max-height:calc(100dvh - 32px);padding:18px;border:1px solid #66542c;border-radius:16px;background:#1d2026;color:#fff;overflow:auto}
 #duplicateDialog h2{color:var(--gold)}#duplicateContext{font-size:14px;color:var(--muted)}#duplicateItems{max-height:220px;overflow:auto;margin:10px 0;padding:12px 12px 12px 28px;border-radius:9px;background:#272a30}#duplicateDialog .buttons>button{flex:1;min-height:44px}#duplicateCancel{background:#30343b;color:#fff}
-.item-table button{width:auto;font-size:.8rem;padding:5px 8px}.item-table button[aria-pressed=true]{background:#4b4b4b;color:white}</style>
+.item-table button{width:auto;font-size:.8rem;padding:5px 8px}.item-table button[aria-pressed=true]{background:#4b4b4b;color:white}.entry{min-width:0}.item-table.with-visibility :is(th,td):nth-child(1){width:auto}.item-table.with-visibility :is(th,td):nth-child(2){width:3.2em}.item-table.with-visibility :is(th,td):nth-child(3){width:3em;text-align:center}.item-table.with-visibility :is(th,td):nth-child(4){width:5rem;text-align:center;white-space:nowrap}.item-table.with-visibility th{white-space:nowrap}.item-table.with-visibility button{max-width:100%;min-width:0;min-height:32px;white-space:nowrap;padding:3px 6px}</style>
 <main><h1>할라발주서</h1><div class="date-bar"><button id="prevDay" type="button" aria-label="이전 출고일">‹</button><input id="day" type="date" aria-label="출고일" required><button id="nextDay" type="button" aria-label="다음 출고일">›</button></div>
 <button id="openEditor" type="button" hidden disabled>＋ 주문 등록</button><p id="saveNotice" role="status"></p>
 <dialog id="editor" aria-labelledby="editorTitle"><div class="modal-head"><h2 id="editorTitle">주문 등록</h2><button id="closeEditor" type="button" aria-label="주문 등록 닫기">×</button></div><p id="editorDate"></p><label for="customer">거래처 선택</label><select id="customer"><option value="">거래처 선택</option></select>
@@ -76,9 +76,11 @@ let viewMode='customer',lastView=null;
 function visibleItems(g){return g.items.map((text,i)=>({text,hidden:!!g.hidden?.[i]}))}
 function itemFields(text){
  const value=text.trim();
- const match=value.match(/^(.+?)[\s·.]*(\d+(?:,\d{3})*(?:\.\d+)?|\d+\/\d+)\s*(킬로그램|킬로|키로|그램|밀리리터|리터|박스|BOX|kg|mg|ml|ea|g|L|㎏|㎖|㎘|개|망|통|포기|포|봉지|봉|팩|단|병|판|상자|자루|묶음|마리|근|모|쌈|줄|벌|장|캔|롤|세트|말)?$/i);
+ const trailing=value.match(/\s*(\([^()]+\))$/);
+ const core=trailing?value.slice(0,trailing.index).trimEnd():value;
+ const match=core.match(/^(.+?)[\s·.]*(\d+(?:,\d{3})*(?:\.\d+)?|\d+\/\d+)\s*(킬로그램|킬로|키로|그램|밀리리터|리터|박스|BOX|kg|mg|ml|ea|g|L|㎏|㎖|㎘|개|망|통|포기|포|봉지|봉|팩|단|병|판|상자|자루|묶음|마리|근|모|쌈|줄|벌|장|캔|롤|세트|말)?$/i);
  if(!match)return [value,'—','—'];
- return [match[1].trim(),match[2],match[3]||'—'];
+ return [match[1].trim()+(trailing?' '+trailing[1]:''),match[2],match[3]||'—'];
 }
 function normalizedUnit(unit){
  const key=unit.toLowerCase();
@@ -116,6 +118,7 @@ function showItemTotals(groups){
 function grouped(rows){
  const table=document.createElement('table');table.className='item-table';
  const controls=rows.some(r=>r.toggle||r.hidden);
+ if(controls)table.classList.add('with-visibility');
  const head=table.createTHead().insertRow();
  for(const label of ['품목','수량','단위',...(controls?['공개 설정']:[])]){const th=document.createElement('th');th.textContent=label;head.append(th)}
  const body=table.createTBody();
