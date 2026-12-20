@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>예약 출고 관리표</title>
-<style>*{box-sizing:border-box}html{color-scheme:dark}body{background:#101011;color:#fafafa;font:17px/1.55 system-ui,sans-serif;margin:0}main{max-width:660px;margin:auto;padding:20px 16px 60px}h1{font-size:26px}h2{font-size:20px}input,textarea,button{font:inherit;border-radius:12px;padding:12px}input,textarea,details{background:#202022;border:1px solid #494949;color:inherit}textarea,button{width:100%}textarea{margin:8px 0;resize:vertical}button{background:#ffda45;color:#171717;font-weight:bold;border:0}button:disabled{opacity:.6}details{padding:12px 15px;border-radius:12px;margin:8px 0}summary{cursor:pointer;font-weight:700}ul{padding-left:22px}p,small{color:#ccc}a{color:#ffda45}select,dialog{background:#202022;color:#fff;border:1px solid #555;border-radius:12px;padding:12px;font:inherit}select{width:100%}dialog{width:min(92vw,480px)}dialog::backdrop{background:#000a}.buttons{display:flex;gap:6px;margin:8px 0}.buttons input{min-width:0;flex:1}.buttons button{width:auto}.swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px 0;border-radius:12px;background:#222}.entry{flex:0 0 100%;scroll-snap-align:start;padding:12px;display:flex;align-items:start;justify-content:space-between}.entry p{white-space:pre-line;margin:4px 0}.entry button,.actions button{width:auto}.actions{display:flex;gap:4px;padding:6px;scroll-snap-align:end}.actions button:last-child{background:#a33333;color:white}#filters{display:flex;gap:6px;margin:8px 0}#filters button{background:#29292c;color:white;padding:10px 4px}#filters button[aria-pressed=true]{background:#ffda45;color:#171717}</style>
+<style>*{box-sizing:border-box}html{color-scheme:dark}body{background:#101011;color:#fafafa;font:17px/1.55 system-ui,sans-serif;margin:0}main{max-width:660px;margin:auto;padding:20px 16px 60px}h1{font-size:26px}h2{font-size:20px}input,textarea,button{font:inherit;border-radius:12px;padding:12px}input,textarea,details{background:#202022;border:1px solid #494949;color:inherit}textarea,button{width:100%}textarea{margin:8px 0;resize:vertical}button{background:#ffda45;color:#171717;font-weight:bold;border:0}button:disabled{opacity:.6}details{padding:12px 15px;border-radius:12px;margin:8px 0}summary{cursor:pointer;font-weight:700}ul{padding-left:22px}p,small{color:#ccc}a{color:#ffda45}select,dialog{background:#202022;color:#fff;border:1px solid #555;border-radius:12px;padding:12px;font:inherit}select{width:100%}dialog{width:min(92vw,480px)}dialog::backdrop{background:#000a}.buttons{display:flex;gap:6px;margin:8px 0}.buttons input{min-width:0;flex:1}.buttons button{width:auto}.swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px 0;border-radius:12px;background:#222}.entry{flex:0 0 100%;scroll-snap-align:start;padding:12px;display:flex;align-items:start;justify-content:space-between}.entry p{white-space:pre-line;margin:4px 0}.entry button,.actions button{width:auto}.actions{display:flex;gap:4px;padding:6px;scroll-snap-align:end}.actions button:last-child{background:#a33333;color:white}#filters{display:flex;gap:6px;margin:8px 0}#filters button{background:#29292c;color:white;padding:10px 4px}#filters button[aria-pressed=true]{background:#ffda45;color:#171717}.entry>div:first-child{flex:1;min-width:0}.item-table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-variant-numeric:tabular-nums}.item-table caption{text-align:left;font-weight:bold;color:#ffda45}.item-table td,.item-table th{padding:5px 6px;text-align:left;border-bottom:1px solid #444}.item-table th{color:#ccc;font-size:.85em}.item-table td:first-child{overflow-wrap:anywhere}.item-table td:nth-child(n+2){white-space:nowrap}</style>
 <main><h1>예약 출고 관리표</h1><label>출고일 <input id="day" type="date" required></label>
 <section id="editor" hidden><h2>주문 등록</h2><label for="customer">거래처 선택</label><select id="customer"><option value="">거래처 선택</option></select>
 <details id="newCustomer"><summary>거래처 등록</summary><div class="buttons"><input id="nameInput" maxlength="120" aria-label="새 거래처명" placeholder="새 거래처명"><button id="add">등록</button></div></details>
@@ -36,13 +36,28 @@ function categoryOf(line){
 function rowsOf(g){return g.items.map((text,i)=>({text,category:g.categories?.[i]||categoryOf(text)}))}
 let category='전체', lastView=null;
 function visibleItems(group){return rowsOf(group).filter(row=>category==='전체'||row.category===category)}
+function itemFields(text){
+ const value=text.trim();
+ const match=value.match(/^(.+?)[\s·.]*(\d+(?:,\d{3})*(?:\.\d+)?|\d+\/\d+)\s*(킬로그램|킬로|키로|그램|밀리리터|리터|박스|BOX|kg|mg|ml|ea|g|L|㎏|㎖|㎘|개|망|통|포기|포|봉지|봉|팩|단|병|판|상자|자루|묶음|마리|근|모|쌈|줄|벌|장|캔|롤|세트|말)?$/i);
+ if(!match)return [value,'—','—'];
+ return [match[1].trim(),match[3]||'—',match[2]];
+}
 function grouped(rows){
  const box=document.createElement('div');
  for(const c of ['야채','정육','기타']){
   const selected=rows.filter(r=>r.category===c);if(!selected.length)continue;
-  const title=document.createElement('b'),ul=document.createElement('ul');title.textContent=c;
-  for(const r of selected){const li=document.createElement('li');li.textContent=r.text;ul.append(li)}
-  if(category==='전체')box.append(title);box.append(ul)
+  const table=document.createElement('table');table.className='item-table';
+  if(category==='전체')table.createCaption().textContent=c;
+  const head=table.createTHead().insertRow();
+  for(const label of ['품목','단위','수량']){
+   const th=document.createElement('th');th.scope='col';th.textContent=label;head.append(th);
+  }
+  const body=table.createTBody();
+  for(const item of selected){
+   const tr=body.insertRow();
+   for(const field of itemFields(item.text))tr.insertCell().textContent=field;
+  }
+  box.append(table);
  }
  return box;
 }
