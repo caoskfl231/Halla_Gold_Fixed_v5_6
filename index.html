@@ -26,16 +26,33 @@ function parse(value){
  }
  return groups;
 }
+function categoryOf(line){
+ const n=line.replace(/\s/g,'').split(/\d/)[0];
+ if(/소스|분말|가루|전분|기름|식용유|육수|드레싱|고추장|절임|김치|라면|과자|만두/.test(n))return '기타';
+ if(/목전지|삼겹|목살|목심|갈매기살|항정살|등심|안심|채끝|살치살|갈비|갈빗살|양지|사태|우둔|차돌|앞다리|뒷다리|한돈|한우|소고기|쇠고기|돼지고기|닭고기|오리고기|닭다리|닭가슴살/.test(n))return '정육';
+ if(/양파|대파|쪽파|실파|배추|상추|콩나물|숙주|시금치|호박|고추|피망|파프리카|오이|깻잎|마늘|생강|당근|감자|고구마|미나리|부추|버섯|청경채|가지|꽈리|^무(우|순)?$/.test(n))return '야채';
+ return '기타';
+}
+function rowsOf(g){return g.items.map((text,i)=>({text,category:g.categories?.[i]||categoryOf(text)}))}
+function grouped(rows){
+ const box=document.createElement('div');
+ for(const c of ['야채','정육','기타']){
+  const selected=rows.filter(r=>r.category===c);if(!selected.length)continue;
+  const title=document.createElement('b'),ul=document.createElement('ul');title.textContent=c;
+  for(const r of selected){const li=document.createElement('li');li.textContent=r.text;ul.append(li)}
+  box.append(title,ul)
+ }
+ return box;
+}
 function display(target,groups){
  const open=new Set([...target.querySelectorAll('details[open]')].map(d=>d.dataset.name));
  const byName=new Map();
- for(const g of groups){if(!byName.has(g.name))byName.set(g.name,[]);byName.get(g.name).push(...g.items)}
+ for(const g of groups){if(!byName.has(g.name))byName.set(g.name,[]);byName.get(g.name).push(...rowsOf(g))}
  target.replaceChildren();
  for(const [name,items] of byName){
-  const d=document.createElement('details'),s=document.createElement('summary'),ul=document.createElement('ul');
+  const d=document.createElement('details'),s=document.createElement('summary');
   d.dataset.name=name;d.open=open.has(name);s.textContent=name+' · '+items.length+'품목';
-  for(const item of items){const li=document.createElement('li');li.textContent=item;ul.append(li)}
-  d.append(s,ul);target.append(d);
+  d.append(s,grouped(items));target.append(d);
  }
 }
 const customer=el('customer'),dialog=el('editDialog');
@@ -44,7 +61,7 @@ function fillCustomers(rows){
  customer.replaceChildren(new Option('거래처 선택',''),...rows.map(r=>new Option(r.name,r.name)));
  customer.value=selected;
 }
-const pack=groups=>'dispatch-v2:'+JSON.stringify(groups);
+const pack=groups=>'dispatch-v2:'+JSON.stringify(groups.map(g=>({...g,categories:g.items.map(categoryOf)})));
 const itemLines=value=>value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
 el('add').onclick=async()=>{
  const name=el('nameInput').value.trim();if(!name)return;
@@ -70,8 +87,8 @@ function showOwner(rows){
  for(const row of rows)parse(row.body).forEach((group,index)=>{
   const entry={row,index}, wrap=document.createElement('div'),face=document.createElement('div'),actions=document.createElement('div');
   wrap.className='swipe';face.className='entry';actions.className='actions';
-  const info=document.createElement('div'),name=document.createElement('strong'),items=document.createElement('p');
-  name.textContent=group.name;items.textContent=group.items.join('\n');info.append(name,items);
+  const info=document.createElement('div'),name=document.createElement('strong');
+  name.textContent=group.name;info.append(name,grouped(rowsOf(group)));
   const more=makeButton('⋯',()=>wrap.scrollTo({left:wrap.scrollWidth,behavior:'smooth'}));more.setAttribute('aria-label',group.name+' 수정 또는 삭제');
   face.append(info,more);actions.append(makeButton('수정',()=>{editing=entry;el('editTitle').textContent=group.name+' 주문 수정';el('edited').value=group.items.join('\n');dialog.showModal()}),makeButton('삭제',()=>{if(confirm(group.name+'의 이 주문을 삭제할까요?'))change(entry,null)}));
   wrap.append(face,actions);nodes.push(wrap);
@@ -112,6 +129,7 @@ async function refresh(){
 }
 save.onclick=async()=>{
  const items=itemLines(msg.value),date=day.value,name=customer.value;
+ if(items[0]===name || items[0]==='['+name+']')items.shift();
  const message=pack([{name,items}]);
  if(!date||!name||!items.length){el('notice').textContent='출고일과 거래처별 상품을 입력해주세요.';return}
  if(!retry||retry.message!==message||retry.day_key!==date)retry={msg_id:crypto.randomUUID(),day_key:date,message};
