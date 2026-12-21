@@ -409,5 +409,7 @@ save.onclick=async()=>{
  finally{busy=false;msg.disabled=false;day.disabled=false;customer.disabled=false;el('add').disabled=false;el('nameInput').disabled=false;el('closeEditor').disabled=false;updateDateButtons();await refresh()}
 };
 day.onchange=()=>{updateDateButtons();el('saveNotice').textContent='';lastView=null;ownerSnapshot='';el('orders').replaceChildren();el('notice').textContent='';refresh()};
+window.addEventListener('pageshow',event=>{if(event.persisted)refresh()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 window.addEventListener('focus',refresh);setInterval(()=>{if(!document.hidden)refresh()},15000);refresh();
 </script></html>
