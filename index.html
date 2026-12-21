@@ -289,10 +289,10 @@ async function refresh(){
   }
   if(ticket!==seq)return;
   const owner=role==='owner';
-  day.min=owner?'':seoulToday();
+  day.min=owner?'':'2026-12-20';
   ownerAllowed=owner;openEditor.hidden=!owner;openEditor.disabled=!owner||busy||!catalogLoaded;el('login').hidden=owner;save.disabled=!owner||busy;updateDateButtons();
   if(!owner&&editor.open&&!busy)editor.close();
-  if(!owner&&date<day.min){lastView=null;el('orders').replaceChildren();el('status').textContent='오늘 이후 출고분만 조회할 수 있습니다.';return}
+  if(!owner&&date<day.min){lastView=null;el('orders').replaceChildren();el('status').textContent='2026년 12월 20일 출고분부터 조회할 수 있습니다.';return}
   const rows=owner?await rpc('halla_dispatch_owner_day',{day_key:date}):role?await rpc('halla_dispatch_list',{day_key:date}):await request('/rest/v1/rpc/halla_dispatch_public_day',{day_key:date});
   if(ticket!==seq)return;
   if(owner){
