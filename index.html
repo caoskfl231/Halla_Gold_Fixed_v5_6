@@ -51,10 +51,10 @@ a#login{display:inline-block;margin:10px 0;color:var(--gold)}
 <dialog id="editor" aria-labelledby="editorTitle"><div class="modal-head"><h2 id="editorTitle">주문 등록</h2><button id="closeEditor" type="button" aria-label="주문 등록 닫기">×</button></div><p id="editorDate"></p><label for="customer">거래처 선택</label><select id="customer"><option value="">거래처 선택</option></select>
 <details id="newCustomer"><summary>거래처 등록</summary><div class="buttons"><input id="nameInput" maxlength="120" aria-label="새 거래처명" placeholder="새 거래처명"><button id="add">등록</button></div></details>
 <label for="msg">주문 품목</label><textarea id="msg" rows="4" maxlength="25000" placeholder="깐양배추 1통&#10;대파 2단"></textarea><button id="save" disabled>확인</button><p id="notice" role="status"></p>
-</dialog><div id="viewFilters" role="group" aria-label="조회 방식"><button type="button" data-view="customer" aria-pressed="true">거래처별조회</button><button type="button" data-view="item" aria-pressed="false">품목별조회</button></div><p id="status" role="status">불러오는 중…</p><div id="orders"></div><a href="./login.html?v=dispatch-home-1" id="login">사장님 로그인</a><div id="legacy"></div><dialog id="editDialog"><h2 id="editTitle">주문 수정</h2><label>주문 품목<textarea id="edited" rows="6" maxlength="25000"></textarea></label><div class="buttons"><button id="apply">수정 저장</button><button id="cancel">닫기</button></div></dialog><dialog id="duplicateDialog" aria-labelledby="duplicateTitle"><div class="modal-head"><h2 id="duplicateTitle">중복 주문 확인</h2></div><p id="duplicateContext"></p><ul id="duplicateItems"></ul><p>동일한 주문이 있습니다. 실제 추가 주문인 경우에만 등록해 주세요.</p><div class="buttons"><button type="button" id="duplicateCancel">등록 취소</button><button type="button" id="duplicateProceed">추가 등록</button></div></dialog><dialog id="preview"><h2>저장할 주문 내역</h2><p id="previewName"></p><div id="previewRows"></div><p>숨김 품목은 로그인한 사용자만 볼 수 있습니다.</p><div class="buttons"><button id="back">다시 입력</button><button id="commit">최종 저장</button></div></dialog></main>
+</dialog><div id="viewFilters" role="group" aria-label="조회 방식"><button type="button" data-view="customer" aria-pressed="true">거래처별조회</button><button type="button" data-view="item" aria-pressed="false">품목별조회</button></div><p id="status" role="status">불러오는 중…</p><div id="orders"></div><a href="./login.html?v=dispatch-home-1" id="login" hidden>사장님 로그인</a><small id="accountState" role="status"></small><button id="persistSession" type="button" hidden>이 기기에서 자동 로그인 켜기</button><div id="legacy"></div><dialog id="editDialog"><h2 id="editTitle">주문 수정</h2><label>주문 품목<textarea id="edited" rows="6" maxlength="25000"></textarea></label><div class="buttons"><button id="apply">수정 저장</button><button id="cancel">닫기</button></div></dialog><dialog id="duplicateDialog" aria-labelledby="duplicateTitle"><div class="modal-head"><h2 id="duplicateTitle">중복 주문 확인</h2></div><p id="duplicateContext"></p><ul id="duplicateItems"></ul><p>동일한 주문이 있습니다. 실제 추가 주문인 경우에만 등록해 주세요.</p><div class="buttons"><button type="button" id="duplicateCancel">등록 취소</button><button type="button" id="duplicateProceed">추가 등록</button></div></dialog><dialog id="preview"><h2>저장할 주문 내역</h2><p id="previewName"></p><div id="previewRows"></div><p>숨김 품목은 로그인한 사용자만 볼 수 있습니다.</p><div class="buttons"><button id="back">다시 입력</button><button id="commit">최종 저장</button></div></dialog></main>
 <script type="importmap">{"imports":{"/halla-reservation-manager/js/business-context.js":"/halla-reservation-manager/js/business-context.js?v=dispatch-scope-1"}}</script>
 <script type="module">
-import {rpc,session,request} from '/halla-reservation-manager/js/cloud-session.js?v=business-01';
+import {rpc,session,request,autoLoginEnabled,setAutoLogin} from '/halla-reservation-manager/js/cloud-session.js?v=business-01';
 const el=id=>document.getElementById(id);
 const day=el('day'), msg=el('msg'), save=el('save'), editor=el('editor'), openEditor=el('openEditor');
 const seoulToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
@@ -279,18 +279,23 @@ el('viewFilters').onclick=event=>{
  for(const b of el('viewFilters').children)b.setAttribute('aria-pressed',String(b===btn));
  renderView();
 };
+el('persistSession').onclick=async()=>{
+ if(!session()?.access_token)return;
+ try{await rpc('halla_dispatch_role');setAutoLogin(true);await refresh()}
+ catch{el('accountState').textContent='자동 로그인 설정을 저장하지 못했습니다.'}
+};
 async function refresh(){
  const ticket=++seq, date=day.value;
  el('legacy').hidden=true;
  try{
   let role=null;
   if(session()?.access_token){
-   try{role=await rpc('halla_dispatch_role')}catch{}
+   try{role=await rpc('halla_dispatch_role')}catch(error){if(![401,403].includes(error?.status))throw error}
   }
   if(ticket!==seq)return;
   const owner=role==='owner';
   day.min=owner?'':'2026-12-20';
-  ownerAllowed=owner;openEditor.hidden=!owner;openEditor.disabled=!owner||busy||!catalogLoaded;el('login').hidden=owner;save.disabled=!owner||busy;updateDateButtons();
+  ownerAllowed=owner;openEditor.hidden=!owner;openEditor.disabled=!owner||busy||!catalogLoaded;el('login').hidden=Boolean(role);el('persistSession').hidden=!role||autoLoginEnabled();el('accountState').textContent=role?(owner?'사장님 로그인 중':'조회 계정 로그인 중')+(autoLoginEnabled()?' · 자동 로그인 켜짐':' · 이번에만 로그인'):'';save.disabled=!owner||busy;updateDateButtons();
   if(!owner&&editor.open&&!busy)editor.close();
   if(!owner&&date<day.min){lastView=null;el('orders').replaceChildren();el('status').textContent='2026년 12월 20일 출고분부터 조회할 수 있습니다.';return}
   const rows=owner?await rpc('halla_dispatch_owner_day',{day_key:date}):role?await rpc('halla_dispatch_list',{day_key:date}):await request('/rest/v1/rpc/halla_dispatch_public_day',{day_key:date});
@@ -303,7 +308,7 @@ async function refresh(){
   const records=owner?JSON.parse(localStorage.getItem('halla_reservations_v1')||'[]'):[];
   lastView={owner,date,rows,legacy:records.filter(r=>r.deliveryDate===date).map(r=>({name:r.customerName+' (이 기기 기존 예약)',items:(r.items||[]).map(i=>i.productName)}))};
   renderView();
- }catch{if(ticket===seq){lastView=null;ownerSnapshot='';el('orders').replaceChildren();el('status').textContent='주문 내역을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.'}}
+ }catch{if(ticket===seq){lastView=null;ownerSnapshot='';el('orders').replaceChildren();el('persistSession').hidden=true;el('accountState').textContent=session()?.access_token?'저장된 로그인 확인 중…':'';el('login').hidden=!!session()?.access_token;el('status').textContent='주문 내역을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.'}}
 }
 function duplicateTextKey(text){
  const [name,qty,unit]=itemFields(text),number=quantityOf(qty);
