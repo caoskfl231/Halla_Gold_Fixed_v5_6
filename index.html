@@ -284,18 +284,25 @@ el('persistSession').onclick=async()=>{
  try{await rpc('halla_dispatch_role');setAutoLogin(true);await refresh()}
  catch{el('accountState').textContent='자동 로그인 설정을 저장하지 못했습니다.'}
 };
+function signedOutMessage(status){
+ const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const where=standalone?'홈 화면 앱':'브라우저';
+ if(status===403)return where+' · 발주서 접근 권한을 확인할 수 없습니다.';
+ if(status===401)return where+' · 서버에서 재로그인을 요청했습니다.';
+ return where+' · 이 화면에서 불러올 수 있는 로그인 정보가 없습니다.';
+}
 async function refresh(){
  const ticket=++seq, date=day.value;
  el('legacy').hidden=true;
  try{
-  let role=null;
+  let role=null, denied=0;
   if(session()?.access_token){
-   try{role=await rpc('halla_dispatch_role')}catch(error){if(![401,403].includes(error?.status))throw error}
+   try{role=await rpc('halla_dispatch_role')}catch(error){if(![401,403].includes(error?.status))throw error;denied=error.status}
   }
   if(ticket!==seq)return;
   const owner=role==='owner';
   day.min=owner?'':'2026-12-20';
-  ownerAllowed=owner;openEditor.hidden=!owner;openEditor.disabled=!owner||busy||!catalogLoaded;el('login').hidden=Boolean(role);el('persistSession').hidden=!role||autoLoginEnabled();el('accountState').textContent=role?(owner?'사장님 로그인 중':'조회 계정 로그인 중')+(autoLoginEnabled()?' · 자동 로그인 켜짐':' · 이번에만 로그인'):'';save.disabled=!owner||busy;updateDateButtons();
+  ownerAllowed=owner;openEditor.hidden=!owner;openEditor.disabled=!owner||busy||!catalogLoaded;el('login').hidden=Boolean(role);el('persistSession').hidden=!role||autoLoginEnabled();el('accountState').textContent=role?(owner?'사장님 로그인 중':'조회 계정 로그인 중')+(autoLoginEnabled()?' · 자동 로그인 켜짐':' · 이번에만 로그인'):signedOutMessage(denied);save.disabled=!owner||busy;updateDateButtons();
   if(!owner&&editor.open&&!busy)editor.close();
   if(!owner&&date<day.min){lastView=null;el('orders').replaceChildren();el('status').textContent='2026년 12월 20일 출고분부터 조회할 수 있습니다.';return}
   const rows=owner?await rpc('halla_dispatch_owner_day',{day_key:date}):role?await rpc('halla_dispatch_list',{day_key:date}):await request('/rest/v1/rpc/halla_dispatch_public_day',{day_key:date});
