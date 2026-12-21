@@ -45,16 +45,16 @@ a#login{display:inline-block;margin:10px 0;color:var(--gold)}
 @media(max-width:340px){main{padding-left:10px;padding-right:10px}#viewFilters button{font-size:14px}}
 #duplicateDialog{width:min(calc(100% - 28px),440px);max-height:calc(100dvh - 32px);padding:18px;border:1px solid #66542c;border-radius:16px;background:#1d2026;color:#fff;overflow:auto}
 #duplicateDialog h2{color:var(--gold)}#duplicateContext{font-size:14px;color:var(--muted)}#duplicateItems{max-height:220px;overflow:auto;margin:10px 0;padding:12px 12px 12px 28px;border-radius:9px;background:#272a30}#duplicateDialog .buttons>button{flex:1;min-height:44px}#duplicateCancel{background:#30343b;color:#fff}
-.item-table button{width:auto;font-size:.8rem;padding:5px 8px}.item-table button[aria-pressed=true]{background:#4b4b4b;color:white}.entry{min-width:0}.item-table.with-visibility :is(th,td):nth-child(1){width:auto}.item-table.with-visibility :is(th,td):nth-child(2){width:3.2em}.item-table.with-visibility :is(th,td):nth-child(3){width:3em;text-align:center}.item-table.with-visibility :is(th,td):nth-child(4){width:5rem;text-align:center;white-space:nowrap}.item-table.with-visibility th{white-space:nowrap}.item-table.with-visibility button{max-width:100%;min-width:0;min-height:32px;white-space:nowrap;padding:3px 6px}.line-note{display:block;font-size:.8em;font-weight:400;color:var(--muted);margin-top:2px}.dispatch-note{font-size:.9em;color:var(--muted);padding:4px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}.dispatch-note button{width:auto;font-size:.8rem;padding:4px 7px}</style>
+.item-table button{width:auto;font-size:.8rem;padding:5px 8px}.item-table button[aria-pressed=true]{background:#4b4b4b;color:white}.entry{min-width:0}.item-table.with-visibility :is(th,td):nth-child(1){width:auto}.item-table.with-visibility :is(th,td):nth-child(2){width:3.2em}.item-table.with-visibility :is(th,td):nth-child(3){width:3em;text-align:center}.item-table.with-visibility :is(th,td):nth-child(4){width:5rem;text-align:center;white-space:nowrap}.item-table.with-visibility th{white-space:nowrap}.item-table.with-visibility button{max-width:100%;min-width:0;min-height:32px;white-space:nowrap;padding:3px 6px}.line-note{display:block;font-size:.8em;font-weight:400;color:var(--muted);margin-top:2px}.dispatch-note{font-size:.9em;color:var(--muted);padding:4px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}.dispatch-note button{width:auto;font-size:.8rem;padding:4px 7px}#logout{width:auto;margin:4px 8px;padding:7px 12px;background:#30343b;color:#fff;font-size:14px}</style>
 <main><h1>할라발주서</h1><div class="date-bar"><button id="prevDay" type="button" aria-label="이전 출고일">‹</button><input id="day" type="date" aria-label="출고일" required><button id="nextDay" type="button" aria-label="다음 출고일">›</button></div>
 <button id="openEditor" type="button" hidden disabled>＋ 주문 등록</button><p id="saveNotice" role="status"></p>
 <dialog id="editor" aria-labelledby="editorTitle"><div class="modal-head"><h2 id="editorTitle">주문 등록</h2><button id="closeEditor" type="button" aria-label="주문 등록 닫기">×</button></div><p id="editorDate"></p><label for="customer">거래처 선택</label><select id="customer"><option value="">거래처 선택</option></select>
 <details id="newCustomer"><summary>거래처 등록</summary><div class="buttons"><input id="nameInput" maxlength="120" aria-label="새 거래처명" placeholder="새 거래처명"><button id="add">등록</button></div></details>
 <label for="msg">주문 품목</label><textarea id="msg" rows="4" maxlength="25000" placeholder="깐양배추 1통&#10;대파 2단"></textarea><button id="save" disabled>확인</button><p id="notice" role="status"></p>
-</dialog><div id="viewFilters" role="group" aria-label="조회 방식"><button type="button" data-view="customer" aria-pressed="true">거래처별조회</button><button type="button" data-view="item" aria-pressed="false">품목별조회</button></div><p id="status" role="status">불러오는 중…</p><div id="orders"></div><a href="./login.html?v=dispatch-home-1" id="login" hidden>사장님 로그인</a><small id="accountState" role="status"></small><button id="persistSession" type="button" hidden>이 기기에서 자동 로그인 켜기</button><div id="legacy"></div><dialog id="editDialog"><h2 id="editTitle">주문 수정</h2><label>주문 품목<textarea id="edited" rows="6" maxlength="25000"></textarea></label><div class="buttons"><button id="apply">수정 저장</button><button id="cancel">닫기</button></div></dialog><dialog id="duplicateDialog" aria-labelledby="duplicateTitle"><div class="modal-head"><h2 id="duplicateTitle">중복 주문 확인</h2></div><p id="duplicateContext"></p><ul id="duplicateItems"></ul><p>동일한 주문이 있습니다. 실제 추가 주문인 경우에만 등록해 주세요.</p><div class="buttons"><button type="button" id="duplicateCancel">등록 취소</button><button type="button" id="duplicateProceed">추가 등록</button></div></dialog><dialog id="preview"><h2>저장할 주문 내역</h2><p id="previewName"></p><div id="previewRows"></div><p>숨김 품목은 로그인한 사용자만 볼 수 있습니다.</p><div class="buttons"><button id="back">다시 입력</button><button id="commit">최종 저장</button></div></dialog></main>
+</dialog><div id="viewFilters" role="group" aria-label="조회 방식"><button type="button" data-view="customer" aria-pressed="true">거래처별조회</button><button type="button" data-view="item" aria-pressed="false">품목별조회</button></div><p id="status" role="status">불러오는 중…</p><div id="orders"></div><a href="./login.html?v=dispatch-home-1" id="login" hidden>사장님 로그인</a><small id="accountState" role="status"></small><button id="logout" type="button" hidden>로그아웃</button><button id="persistSession" type="button" hidden>이 기기에서 자동 로그인 켜기</button><div id="legacy"></div><dialog id="editDialog"><h2 id="editTitle">주문 수정</h2><label>주문 품목<textarea id="edited" rows="6" maxlength="25000"></textarea></label><div class="buttons"><button id="apply">수정 저장</button><button id="cancel">닫기</button></div></dialog><dialog id="duplicateDialog" aria-labelledby="duplicateTitle"><div class="modal-head"><h2 id="duplicateTitle">중복 주문 확인</h2></div><p id="duplicateContext"></p><ul id="duplicateItems"></ul><p>동일한 주문이 있습니다. 실제 추가 주문인 경우에만 등록해 주세요.</p><div class="buttons"><button type="button" id="duplicateCancel">등록 취소</button><button type="button" id="duplicateProceed">추가 등록</button></div></dialog><dialog id="preview"><h2>저장할 주문 내역</h2><p id="previewName"></p><div id="previewRows"></div><p>숨김 품목은 로그인한 사용자만 볼 수 있습니다.</p><div class="buttons"><button id="back">다시 입력</button><button id="commit">최종 저장</button></div></dialog></main>
 <script type="importmap">{"imports":{"/halla-reservation-manager/js/business-context.js":"/halla-reservation-manager/js/business-context.js?v=dispatch-scope-1"}}</script>
 <script type="module">
-import {rpc,session,request,autoLoginEnabled,setAutoLogin} from '/halla-reservation-manager/js/cloud-session.js?v=business-01';
+import {rpc,session,request,autoLoginEnabled,setAutoLogin,clearSession} from '/halla-reservation-manager/js/cloud-session.js?v=business-01';
 const el=id=>document.getElementById(id);
 const day=el('day'), msg=el('msg'), save=el('save'), editor=el('editor'), openEditor=el('openEditor');
 const seoulToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
@@ -279,6 +279,13 @@ el('viewFilters').onclick=event=>{
  for(const b of el('viewFilters').children)b.setAttribute('aria-pressed',String(b===btn));
  renderView();
 };
+el('logout').onclick=async()=>{
+ const token=session()?.access_token;
+ clearSession();
+ document.querySelector('main').hidden=true;
+ try{if(token)await request('/auth/v1/logout?scope=local',{},token,4000)}
+ finally{location.replace('./index.html')}
+};
 el('persistSession').onclick=async()=>{
  if(!session()?.access_token)return;
  try{await rpc('halla_dispatch_role');setAutoLogin(true);await refresh()}
@@ -293,6 +300,7 @@ function signedOutMessage(status){
 }
 async function refresh(){
  const ticket=++seq, date=day.value;
+ el('logout').hidden=!session()?.access_token;
  el('legacy').hidden=true;
  try{
   let role=null, denied=0;
