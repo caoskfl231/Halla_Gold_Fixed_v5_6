@@ -1,1 +1,142 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><title>예약 출고 관리표</title><meta http-equiv="refresh" content="0; url=/halla-reservation-manager/login.html?next=dispatch-board.html"><a href="/halla-reservation-manager/login.html?next=dispatch-board.html">계속하기</a></html>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>할라발주서 로그인</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#172231;font-family:system-ui,sans-serif;min-height:100dvh;display:grid;place-items:center;padding:24px}
+    main{width:100%;max-width:420px;background:white;padding:32px 26px;border-radius:20px;box-shadow:0 12px 40px #18243714}
+    h1{font-size:27px;margin:0 0 10px}p{color:#566274;line-height:1.6}label{display:block;font-weight:650;margin:20px 0 8px}
+    input,button{width:100%;min-height:50px;border-radius:10px;font:inherit;font-size:17px}input{border:1px solid #b7c1cc;padding:12px}button{margin-top:24px;border:0;background:#153a60;color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.55}
+    .login-options{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:14px}.login-options label{display:flex;align-items:center;justify-content:center;gap:9px;margin:0;min-width:120px;min-height:44px;font-size:16px;font-weight:500;cursor:pointer}.login-options input{width:20px;min-height:20px;height:20px;padding:0;accent-color:#153a60;flex-shrink:0}.login-note{font-size:13px;margin:4px 0 0;text-align:center}
+    #error{color:#af2424;min-height:24px;margin:16px 0 0;white-space:pre-line}small{display:block;color:#697586;margin-top:20px;line-height:1.6}[hidden]{display:none!important}
+  </style>
+  <link rel="manifest" href="./manifest.json"></head>
+<body class="ledger-login-page"><main>
+  <h1>할라발주서 로그인</h1>
+  <p>발주서 이용 계정으로 로그인하세요.</p>
+  <form id="login-form">
+    <label for="email">아이디 (이메일)</label><input id="email" type="email" autocomplete="username" required>
+    <label for="password">비밀번호</label><input id="password" type="password" autocomplete="current-password" required>
+    <button id="login-button" type="submit">로그인</button>
+    <div class="login-options">
+      <label><input id="auto-login" type="checkbox">자동 로그인</label>
+      <label><input id="save-email" type="checkbox">아이디 저장</label>
+    </div>
+    <p class="login-note">자동 로그인은 개인 기기에서만 선택해 주세요.</p>
+  </form>
+  <form id="mfa-form" hidden>
+    <label for="mfa-code">2단계 인증번호</label><input id="mfa-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+    <p>인증 앱에 표시된 6자리 번호를 입력해 주세요.</p>
+    <button id="mfa-button" type="submit">인증하고 발주서 열기</button>
+  </form>
+  <p id="error" role="alert" aria-live="polite"></p>
+  <button id="resume-button" type="button" hidden>다시 불러오기</button>
+  <small>관리자가 허용한 계정만 이용할 수 있습니다.<br>비밀번호는 장부에 저장되지 않습니다.</small>
+  <script type="module">
+import { request, keepSession, clearSession, rpc, nextPage, friendlyError, friendlyLoadError, sessionRejected, accessToken, session, autoLoginEnabled, setAutoLogin, savedEmail, rememberEmail } from '/halla-reservation-manager/js/cloud-session.js?v=business-01';
+const errorEl = document.getElementById('error');
+const form = document.getElementById('login-form');
+const mfaForm = document.getElementById('mfa-form');
+function loginError(error) {
+  if (/Invalid TOTP code entered/.test(error?.message || '')) return '인증번호가 맞지 않거나 유효 시간이 지났습니다. 인증 앱의 새 번호로 다시 시도해 주세요.';
+  return friendlyError(error);
+}
+let factor;
+let loginBusy = false;
+let passwordAccepted = false;
+const emailInput = document.getElementById('email');
+const autoLogin = document.getElementById('auto-login');
+const saveEmail = document.getElementById('save-email');
+const resumeButton = document.getElementById('resume-button');
+let pendingEmail = '', pendingAutoLogin = false, pendingSaveEmail = false;
+emailInput.value = savedEmail();
+saveEmail.checked = !!emailInput.value;
+autoLogin.checked = autoLoginEnabled();
+saveEmail.addEventListener('change', () => { if (!saveEmail.checked) rememberEmail('', false); });
+errorEl.textContent = sessionStorage.getItem('hallapa_ledger_login_error') || '';
+sessionStorage.removeItem('hallapa_ledger_login_error');
+async function openLedger(newLogin = false) {
+  errorEl.textContent = '로그인 확인 완료 · 발주서 접근 권한을 확인하고 있습니다…';
+  await rpc('halla_dispatch_role');
+  if (newLogin) {
+    // Persist only after password, MFA and ledger authorization all succeeded.
+    rememberEmail(pendingEmail, pendingSaveEmail);
+    setAutoLogin(pendingAutoLogin);
+  }
+  location.replace('./index.html');
+}
+async function resumeLogin() {
+  if (loginBusy) return;
+  loginBusy = true;
+  document.getElementById('login-button').disabled = true;
+  resumeButton.hidden = true;
+  errorEl.textContent = '저장된 로그인 확인 중…';
+  try {
+    // Only refresh the stored token here. The destination loads and authorizes
+    // the ledger once, instead of downloading the entire ledger twice.
+    await accessToken();
+    await openLedger(passwordAccepted);
+  } catch (error) {
+    if (sessionRejected(error)) { clearSession(); errorEl.textContent = loginError(error); }
+    else { errorEl.textContent = friendlyLoadError(error); resumeButton.hidden = false; }
+  } finally { loginBusy = false; document.getElementById('login-button').disabled = false; }
+}
+resumeButton.addEventListener('click', resumeLogin);
+if (session()?.access_token) resumeLogin();
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (loginBusy) return;
+  loginBusy = true;
+  const button = document.getElementById('login-button');
+  button.disabled = true; errorEl.textContent = '';
+  try {
+    pendingEmail = emailInput.value.trim();
+    pendingAutoLogin = autoLogin.checked;
+    pendingSaveEmail = saveEmail.checked;
+    passwordAccepted = false;
+    const value = await request('/auth/v1/token?grant_type=password', {
+      email: pendingEmail, password: document.getElementById('password').value,
+    });
+    keepSession(value, false);
+    passwordAccepted = true;
+    document.getElementById('password').value = '';
+    factor = value.user?.factors?.find(item => item.status === 'verified' && item.factor_type === 'totp');
+    if (factor) {
+      form.hidden = true; mfaForm.hidden = false; document.getElementById('mfa-code').focus();
+    } else await openLedger(true);
+  } catch (error) {
+    if (passwordAccepted && !sessionRejected(error)) {
+      errorEl.textContent = '로그인은 성공했지만 발주서를 불러오지 못했습니다. 비밀번호를 다시 입력하지 말고 다시 불러오기를 눌러 주세요.';
+      resumeButton.hidden = false;
+    } else {
+      if (passwordAccepted) clearSession();
+      errorEl.textContent = loginError(error);
+    }
+  }
+  finally { loginBusy = false; button.disabled = false; }
+});
+mfaForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (loginBusy) return;
+  loginBusy = true;
+  const button = document.getElementById('mfa-button');
+  button.disabled = true; errorEl.textContent = '인증번호를 확인하고 있습니다…';
+  try {
+    const { accessToken } = await import('/halla-reservation-manager/js/cloud-session.js?v=business-01');
+    const token = await accessToken();
+    const challenge = await request('/auth/v1/factors/' + factor.id + '/challenge', {}, token);
+    const result = await request('/auth/v1/factors/' + factor.id + '/verify', {
+      challenge_id: challenge.id, code: document.getElementById('mfa-code').value.trim(),
+    }, token);
+    keepSession(result);
+    await openLedger(true);
+  } catch (error) { errorEl.textContent = loginError(error); }
+  finally { loginBusy = false; button.disabled = false; }
+});
+
+
+</script>
+</main></body></html>
+
