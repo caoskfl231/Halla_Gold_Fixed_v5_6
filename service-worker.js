@@ -1,19 +1,9 @@
-const CACHE_NAME = "halla-reservation-v1";
-const urlsToCache = [
-  "./index.html",
-  "./css/reservation.css",
-  "./js/reservation.js",
-  "./manifest.json"
-];
-
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache))
-  );
-});
-
-self.addEventListener("fetch", event => {
-  event.respondWith(
-    caches.match(event.request).then(response => response || fetch(event.request))
-  );
+// Retire the old cache-first worker on devices where it is still installed.
+self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    await caches.delete('halla-reservation-v1');
+    await self.clients.claim();
+    await self.registration.unregister();
+  })());
 });
