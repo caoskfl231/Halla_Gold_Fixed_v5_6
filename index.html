@@ -45,7 +45,7 @@ a#login{display:inline-block;margin:10px 0;color:var(--gold)}
 @media(max-width:340px){main{padding-left:10px;padding-right:10px}#viewFilters button{font-size:14px}}
 #duplicateDialog{width:min(calc(100% - 28px),440px);max-height:calc(100dvh - 32px);padding:18px;border:1px solid #66542c;border-radius:16px;background:#1d2026;color:#fff;overflow:auto}
 #duplicateDialog h2{color:var(--gold)}#duplicateContext{font-size:14px;color:var(--muted)}#duplicateItems{max-height:220px;overflow:auto;margin:10px 0;padding:12px 12px 12px 28px;border-radius:9px;background:#272a30}#duplicateDialog .buttons>button{flex:1;min-height:44px}#duplicateCancel{background:#30343b;color:#fff}
-.item-table button{width:auto;font-size:.8rem;padding:5px 8px}.item-table button[aria-pressed=true]{background:#4b4b4b;color:white}.entry{min-width:0}.item-table.with-visibility :is(th,td):nth-child(1){width:auto}.item-table.with-visibility :is(th,td):nth-child(2){width:3.2em}.item-table.with-visibility :is(th,td):nth-child(3){width:3em;text-align:center}.item-table.with-visibility :is(th,td):nth-child(4){width:5rem;text-align:center;white-space:nowrap}.item-table.with-visibility th{white-space:nowrap}.item-table.with-visibility button{max-width:100%;min-width:0;min-height:32px;white-space:nowrap;padding:3px 6px}.line-note{display:block;font-size:.8em;font-weight:400;color:var(--muted);margin-top:2px}.dispatch-note{font-size:.9em;color:var(--muted);padding:4px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}.dispatch-note button{width:auto;font-size:.8rem;padding:4px 7px}#logout{width:auto;margin:4px 8px;padding:7px 12px;background:#30343b;color:#fff;font-size:14px}#deliveryTabs{display:flex;gap:6px;margin:10px 0}#deliveryTabs button{background:#29292c;color:white}#deliveryTabs button[aria-pressed=true]{background:var(--gold);color:#171717}.order-head .delivery-action{width:auto;white-space:nowrap;padding:6px 9px;font-size:13px}#orderKind{display:flex;gap:8px;margin:10px 0}#orderKind button{background:#29292c;color:white}#orderKind button[aria-pressed=true]{background:var(--gold);color:#171717}#upcoming{border:1px solid var(--gold);border-radius:12px;padding:12px;margin:8px 0}#upcoming strong{color:var(--gold)}.registration{display:block;color:var(--muted);margin:5px 0}</style>
+.item-table button{width:auto;font-size:.8rem;padding:5px 8px}.item-table button[aria-pressed=true]{background:#4b4b4b;color:white}.entry{min-width:0}.item-table.with-visibility :is(th,td):nth-child(1){width:auto}.item-table.with-visibility :is(th,td):nth-child(2){width:3.2em}.item-table.with-visibility :is(th,td):nth-child(3){width:3em;text-align:center}.item-table.with-visibility :is(th,td):nth-child(4){width:5rem;text-align:center;white-space:nowrap}.item-table.with-visibility th{white-space:nowrap}.item-table.with-visibility button{max-width:100%;min-width:0;min-height:32px;white-space:nowrap;padding:3px 6px}.line-note{display:block;font-size:.8em;font-weight:400;color:var(--muted);margin-top:2px}.dispatch-note{font-size:.9em;color:var(--muted);padding:4px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}.dispatch-note button{width:auto;font-size:.8rem;padding:4px 7px}#logout{width:auto;margin:4px 8px;padding:7px 12px;background:#30343b;color:#fff;font-size:14px}#deliveryTabs{display:flex;gap:6px;margin:10px 0}#deliveryTabs button{background:#29292c;color:white}#deliveryTabs button[aria-pressed=true]{background:var(--gold);color:#171717}.order-head .delivery-action{width:auto;white-space:nowrap;padding:6px 9px;font-size:13px}#orderKind{display:flex;gap:8px;margin:10px 0}#orderKind button{background:#29292c;color:white}#orderKind button[aria-pressed=true]{background:var(--gold);color:#171717}#upcoming{border:1px solid var(--gold);border-radius:12px;padding:12px;margin:8px 0}#upcoming strong{color:var(--gold)}.registration{display:block;color:var(--muted);margin:5px 0}summary .customer-confirm{width:auto;float:right;margin:0;padding:4px 12px;font-size:14px}summary:has(.customer-confirm){min-height:36px}</style>
 <main><h1>할라발주서</h1><div class="date-bar"><button id="prevDay" type="button" aria-label="이전 출고일">‹</button><input id="day" type="date" aria-label="출고일" required><button id="nextDay" type="button" aria-label="다음 출고일">›</button></div>
 <button id="openEditor" type="button" hidden disabled>＋ 주문 등록</button><div id="orderKind" role="group" aria-label="주문 종류"><button data-res="false" aria-pressed="true">일반 주문</button><button data-res="true" aria-pressed="false">예약 주문</button></div><section id="upcoming" hidden><strong>내일 출고 예정</strong><div id="upcomingRows"></div></section><div id="deliveryTabs" role="group" aria-label="배송 상태"><button data-done="false" aria-pressed="true">미배송품목</button><button data-done="true" aria-pressed="false">배송완료품목</button></div><p id="saveNotice" role="status"></p>
 <dialog id="editor" aria-labelledby="editorTitle"><div class="modal-head"><h2 id="editorTitle">주문 등록</h2><button id="closeEditor" type="button" aria-label="주문 등록 닫기">×</button></div><p id="editorDate"></p><label>출고일 <input type="date" id="shipDate" required></label><label for="customer">거래처 선택</label><select id="customer"><option value="">거래처 선택</option></select>
@@ -132,11 +132,10 @@ function showItemTotals(groups){
 }
 function grouped(rows){
  const table=document.createElement('table');table.className='item-table';
- const checklist=rows.some(r=>r.keys?.length);
- const controls=checklist||rows.some(r=>r.toggle||r.hidden);
+ const controls=rows.some(r=>r.toggle||r.hidden);
  if(controls)table.classList.add('with-visibility');
  const head=table.createTHead().insertRow();
- for(const label of ['품목','수량','단위',...(controls?[checklist?'확인':'공개 설정']:[])]){const th=document.createElement('th');th.textContent=label;head.append(th)}
+ for(const label of ['품목','수량','단위',...(controls?['공개 설정']:[])]){const th=document.createElement('th');th.textContent=label;head.append(th)}
  const box=document.createElement('div'),notes=document.createElement('div'),body=table.createTBody();
  function visibility(cell,item){
   if(item.toggle){const b=makeButton(item.hidden?'숨김 해제':'숨기기',()=>item.toggle(b));b.setAttribute('aria-pressed',String(item.hidden));cell.append(b)}
@@ -152,14 +151,13 @@ function grouped(rows){
   for(const field of parsed.fields)tr.insertCell().textContent=field;
   if(parsed.note){const small=document.createElement('small');small.className='line-note';small.textContent=parsed.note;tr.cells[0].append(small)}
   if(item.flip)tr.cells[0].append(makeButton('메모로',item.flip));
-  if(item.keys?.length)tr.insertCell().append(makeButton(checkedView?'확인 취소':'확인',()=>markChecked(item.keys,!checkedView)));
-  else if(controls)visibility(tr.insertCell(),item);
+  if(controls)visibility(tr.insertCell(),item);
  }
  if(notes.childElementCount){const heading=document.createElement('small');heading.textContent='메모';box.append(heading,notes)}
  if(body.rows.length)box.append(table);
  return box;
 }
-function display(target,groups){
+function display(target,groups,canConfirm=false){
  const previous=new Map([...target.querySelectorAll('details')].map(d=>[d.dataset.name,d.open]));
  const byName=new Map();
  for(const g of groups){if(!byName.has(g.name))byName.set(g.name,[]);byName.get(g.name).push(...visibleItems(g))}
@@ -168,6 +166,11 @@ function display(target,groups){
   if(!items.length)continue;
   const d=document.createElement('details'),s=document.createElement('summary');
   d.dataset.name=name;d.open=previous.get(name)??true;s.textContent=name+' · '+items.filter(r=>!customerNote(r.text)).length+'품목';
+  if(canConfirm){
+   const keys=items.flatMap(row=>row.keys||[]);
+   const button=makeButton(checkedView?'확인 취소':'확인',event=>{event.preventDefault();event.stopPropagation();markChecked(keys,!checkedView)});
+   button.className='customer-confirm';button.setAttribute('aria-label',name+' '+button.textContent);s.append(button);
+  }
   d.append(s);const dates=[...new Set(groups.filter(g=>g.name===name&&g.registered).map(g=>g.registered))];if(dates.length)d.append(registrationLabel(dates));d.append(grouped(items));target.append(d);
  }
 }
@@ -311,22 +314,27 @@ function markChecked(keys,checked){
  catch{alert('이 기기에 확인 상태를 저장하지 못했습니다.')}
 }
 function personalGroups(rows,date){
- const checked=readChecks(date),counts=[0,0],groups=[];
+ const checked=readChecks(date),counts=[0,0],groups=[],customers=new Map();
  for(const row of rows){
   const occurrences=new Map();
   for(const g of parse(row.body)){
-   const items=[],keys=[];let productCount=0;
+   const name=g.name.trim(),keys=[];
+   const onlyNotes=g.items.every(customerNote);
    for(const text of g.items){
-    if(customerNote(text)){items.push(text);keys.push(null);continue}
-    productCount++;
+    if(customerNote(text)&&!onlyNotes){keys.push(null);continue}
     const base=JSON.stringify([g.name,text]),n=occurrences.get(base)||0;
     occurrences.set(base,n+1);
-    const key=JSON.stringify([row.order_key,g.name,text,n]),done=checked.has(key);
-    counts[Number(done)]++;
-    if(done===checkedView){items.push(text);keys.push([key])}
+    keys.push([JSON.stringify([row.order_key,g.name,text,n])]);
    }
-   if(keys.some(Boolean)||(!productCount&&!checkedView))groups.push({name:g.name,items,keys,registered:row.registered});
+   if(!keys.some(Boolean))continue;
+   if(!customers.has(name))customers.set(name,[]);
+   customers.get(name).push({name,items:g.items,keys,registered:row.registered});
   }
+ }
+ for(const entries of customers.values()){
+  const done=entries.every(g=>g.keys.every(k=>!k||checked.has(k[0])));
+  counts[Number(done)]++;
+  if(done===checkedView)groups.push(...entries);
  }
  return {groups,counts};
 }
@@ -336,10 +344,10 @@ function renderView(){
  const rows=lastView.rows.filter(row=>reserved?row.registered<date:(date<=seoulToday()||row.registered>=date));
  const publicView=!lastView.role, personal=publicView?personalGroups(rows,date):null;
  for(const [i,b] of [...el('deliveryTabs').children].entries()){
-  b.textContent=publicView?(['미확인 품목','확인한 품목'][i]+' ('+personal.counts[i]+')'):['미배송품목','배송완료품목'][i];
+  b.textContent=publicView?(['미확인 거래처','확인한 거래처'][i]+' ('+personal.counts[i]+')'):['미배송품목','배송완료품목'][i];
   b.setAttribute('aria-pressed',String(Boolean(i)===(publicView?checkedView:deliveredView)));
  }
- if(publicView){ownerSnapshot='';if(viewMode==='item')showItemTotals(personal.groups);else display(el('orders'),personal.groups)}
+ if(publicView){ownerSnapshot='';if(viewMode==='item')showItemTotals(personal.groups);else display(el('orders'),personal.groups,true)}
  else if(viewMode==='hidden'){
   ownerSnapshot='';display(el('orders'),lastView.role?hiddenGroups(rows):[]);
  }else if(viewMode==='item'){
@@ -350,7 +358,7 @@ function renderView(){
  }else{ownerSnapshot='';display(el('orders'),selectedGroups(rows))}
  display(el('legacy'),viewMode==='hidden'||deliveredView||reserved?[]:legacy);el('legacy').hidden=!owner||viewMode==='hidden';
  const empty=!el('orders').childElementCount&&(!owner||!el('legacy').childElementCount);
- el('status').textContent=empty&&publicView?(checkedView?'확인한 품목이 없습니다.':'미확인 품목이 없습니다.'):empty?(viewMode==='hidden'?'이 날짜에 숨긴 품목이 없습니다.':(deliveredView?'이 날짜에 배송완료 품목이 없습니다.':'이 날짜에 미배송 품목이 없습니다.')):'';
+ el('status').textContent=empty&&publicView?(checkedView?'확인한 거래처가 없습니다.':'미확인 거래처가 없습니다.'):empty?(viewMode==='hidden'?'이 날짜에 숨긴 품목이 없습니다.':(deliveredView?'이 날짜에 배송완료 품목이 없습니다.':'이 날짜에 미배송 품목이 없습니다.')):'';
 }
 el('viewFilters').onclick=event=>{
  const btn=event.target.closest('button[data-view]');if(!btn)return;
