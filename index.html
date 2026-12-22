@@ -46,7 +46,7 @@ a#login{display:inline-block;margin:10px 0;color:var(--gold)}
 #duplicateDialog{width:min(calc(100% - 28px),440px);max-height:calc(100dvh - 32px);padding:18px;border:1px solid #66542c;border-radius:16px;background:#1d2026;color:#fff;overflow:auto}
 #duplicateDialog h2{color:var(--gold)}#duplicateContext{font-size:14px;color:var(--muted)}#duplicateItems{max-height:220px;overflow:auto;margin:10px 0;padding:12px 12px 12px 28px;border-radius:9px;background:#272a30}#duplicateDialog .buttons>button{flex:1;min-height:44px}#duplicateCancel{background:#30343b;color:#fff}
 .item-table button{width:auto;font-size:.8rem;padding:5px 8px}.item-table button[aria-pressed=true]{background:#4b4b4b;color:white}.entry{min-width:0}.item-table.with-visibility :is(th,td):nth-child(1){width:auto}.item-table.with-visibility :is(th,td):nth-child(2){width:3.2em}.item-table.with-visibility :is(th,td):nth-child(3){width:3em;text-align:center}.item-table.with-visibility :is(th,td):nth-child(4){width:5rem;text-align:center;white-space:nowrap}.item-table.with-visibility th{white-space:nowrap}.item-table.with-visibility button{max-width:100%;min-width:0;min-height:32px;white-space:nowrap;padding:3px 6px}.line-note{display:block;font-size:.8em;font-weight:400;color:var(--muted);margin-top:2px}.dispatch-note{font-size:.9em;color:var(--muted);padding:4px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}.dispatch-note button{width:auto;font-size:.8rem;padding:4px 7px}#logout{width:auto;margin:4px 8px;padding:7px 12px;background:#30343b;color:#fff;font-size:14px}#deliveryTabs{display:flex;gap:6px;margin:10px 0}#deliveryTabs button{background:#29292c;color:white}#deliveryTabs button[aria-pressed=true]{background:var(--gold);color:#171717}.order-head .delivery-action{width:auto;white-space:nowrap;padding:6px 9px;font-size:13px}#orderKind{display:flex;gap:8px;margin:10px 0}#orderKind button{background:#29292c;color:white}#orderKind button[aria-pressed=true]{background:var(--gold);color:#171717}#upcoming{border:1px solid var(--gold);border-radius:12px;padding:12px;margin:8px 0}#upcoming strong{color:var(--gold)}.registration{display:block;color:var(--muted);margin:5px 0}summary .customer-confirm{width:auto;float:right;margin:0;padding:4px 12px;font-size:14px}summary:has(.customer-confirm){min-height:36px}#unreadHome{margin:8px 0;padding:8px 12px}#unreadCustomers>div{display:flex;align-items:center;justify-content:space-between;margin-top:6px}#unreadCustomers button{width:auto;padding:5px 10px}.unread-count{margin-left:6px;border-radius:14px;padding:2px 8px;color:#fff;background:#a63830;font-size:13px}</style>
-<main><h1>할라발주서</h1><details id="unreadHome" hidden><summary id="unreadTitle"></summary><div id="unreadCustomers"></div></details><div class="date-bar"><button id="prevDay" type="button" aria-label="이전 출고일">‹</button><input id="day" type="date" aria-label="출고일" required><button id="nextDay" type="button" aria-label="다음 출고일">›</button></div>
+<main><h1>할라발주서</h1><button type="button" id="enableIconBadge" hidden>홈 화면 아이콘 숫자 켜기</button><small id="iconBadgeHelp" role="status"></small><details id="unreadHome" hidden><summary id="unreadTitle"></summary><div id="unreadCustomers"></div></details><div class="date-bar"><button id="prevDay" type="button" aria-label="이전 출고일">‹</button><input id="day" type="date" aria-label="출고일" required><button id="nextDay" type="button" aria-label="다음 출고일">›</button></div>
 <button id="openEditor" type="button" hidden disabled>＋ 주문 등록</button><div id="orderKind" role="group" aria-label="주문 종류"><button data-res="false" aria-pressed="true">일반 주문</button><button data-res="true" aria-pressed="false">예약 주문</button></div><section id="upcoming" hidden><strong>내일 출고 예정</strong><div id="upcomingRows"></div></section><div id="deliveryTabs" role="group" aria-label="배송 상태"><button data-done="false" aria-pressed="true">미배송품목</button><button data-done="true" aria-pressed="false">배송완료품목</button></div><p id="saveNotice" role="status"></p>
 <dialog id="editor" aria-labelledby="editorTitle"><div class="modal-head"><h2 id="editorTitle">주문 등록</h2><button id="closeEditor" type="button" aria-label="주문 등록 닫기">×</button></div><p id="editorDate"></p><label>출고일 <input type="date" id="shipDate" required></label><label for="customer">거래처 선택</label><select id="customer"><option value="">거래처 선택</option></select>
 <details id="newCustomer"><summary>거래처 등록</summary><div class="buttons"><input id="nameInput" maxlength="120" aria-label="새 거래처명" placeholder="새 거래처명"><button id="add">등록</button></div></details>
@@ -347,6 +347,24 @@ function unreadBadge(element,name){
  const n=unreadByCustomer.get(name)?.length;if(!n)return;
  const badge=document.createElement('span');badge.className='unread-count';badge.textContent=n;badge.setAttribute('aria-label','미확인 '+n+'품목');element.append(badge);
 }
+let latestBadgeCount=null;
+const badgeButton=el('enableIconBadge'), badgeHelp=el('iconBadgeHelp');
+function badgeSettings(){
+ const installed=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+ const supported=installed&&typeof navigator.setAppBadge==='function'&&'Notification' in window;
+ badgeButton.hidden=!supported||Notification.permission!=='default';
+ if(supported&&Notification.permission==='denied')badgeHelp.textContent='아이폰 설정 → 알림에서 이 앱의 알림과 배지를 켜주세요.';
+}
+badgeButton.onclick=async()=>{
+ try{
+  const permission=await Notification.requestPermission();badgeSettings();
+  if(permission==='granted'){
+   if(latestBadgeCount!==null)await (latestBadgeCount?navigator.setAppBadge(latestBadgeCount):navigator.clearAppBadge());
+   badgeHelp.textContent='홈 화면 아이콘 숫자를 켰습니다.';
+  }
+ }catch{badgeHelp.textContent='아이폰 설정에서 이 앱의 알림 및 배지 허용 여부를 확인해주세요.'}
+};
+badgeSettings();
 function paintUnread(pending){
  unreadByCustomer=pending;
  const count=[...pending.values()].reduce((n,keys)=>n+keys.length,0);
@@ -357,7 +375,8 @@ function paintUnread(pending){
   const line=document.createElement('div');line.textContent=name+' · '+keys.length+'품목';
   line.append(makeButton('거래처 확인',()=>markChecked(keys,true)));el('unreadCustomers').append(line);
  }
- if(navigator.setAppBadge&&navigator.clearAppBadge)(count?navigator.setAppBadge(count):navigator.clearAppBadge()).catch(()=>{});
+ if(lastView)latestBadgeCount=count;
+ if(lastView&&navigator.setAppBadge&&navigator.clearAppBadge)(count?navigator.setAppBadge(count):navigator.clearAppBadge()).catch(()=>{});
 }
 function renderView(){
  if(!lastView||lastView.date!==day.value)return;
