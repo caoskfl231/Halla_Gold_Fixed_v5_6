@@ -1,6 +1,6 @@
 {
-  "name": "할라축산 예약출고관리",
-  "short_name": "예약출고",
+  "name": "할라발주소",
+  "short_name": "할라발주소",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#000000",
