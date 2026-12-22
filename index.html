@@ -352,15 +352,18 @@ const badgeButton=el('enableIconBadge'), badgeHelp=el('iconBadgeHelp');
 function badgeSettings(){
  const installed=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
  const supported=installed&&typeof navigator.setAppBadge==='function'&&'Notification' in window;
- badgeButton.hidden=!supported||Notification.permission!=='default';
+ badgeButton.hidden=!supported||Notification.permission==='denied';
+ if(!installed&&/iPhone|iPad/.test(navigator.userAgent))badgeHelp.textContent='홈 화면 아이콘 숫자를 켜려면 홈 화면의 발주서 아이콘으로 열어주세요.';
+ if(installed&&!supported)badgeHelp.textContent='이 실행 방식에서는 아이콘 배지를 사용할 수 없습니다.';
+ if(supported&&Notification.permission==='granted')badgeButton.textContent='아이콘 숫자 다시 표시';
  if(supported&&Notification.permission==='denied')badgeHelp.textContent='아이폰 설정 → 알림에서 이 앱의 알림과 배지를 켜주세요.';
 }
 badgeButton.onclick=async()=>{
  try{
-  const permission=await Notification.requestPermission();badgeSettings();
+  const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();badgeSettings();
   if(permission==='granted'){
    if(latestBadgeCount!==null)await (latestBadgeCount?navigator.setAppBadge(latestBadgeCount):navigator.clearAppBadge());
-   badgeHelp.textContent='홈 화면 아이콘 숫자를 켰습니다.';
+   badgeHelp.textContent=latestBadgeCount===null?'주문을 불러오면 아이콘에 반영됩니다.':latestBadgeCount?'아이콘에 '+latestBadgeCount+'개 표시를 요청했습니다. 안 보이면 설정 → 알림 → 발주서 → 배지를 켜주세요.':'현재 선택한 목록의 미확인 상품이 0개입니다.';
   }
  }catch{badgeHelp.textContent='아이폰 설정에서 이 앱의 알림 및 배지 허용 여부를 확인해주세요.'}
 };
