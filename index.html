@@ -45,9 +45,9 @@ a#login{display:inline-block;margin:10px 0;color:var(--gold)}
 @media(max-width:340px){main{padding-left:10px;padding-right:10px}#viewFilters button{font-size:14px}}
 #duplicateDialog{width:min(calc(100% - 28px),440px);max-height:calc(100dvh - 32px);padding:18px;border:1px solid #66542c;border-radius:16px;background:#1d2026;color:#fff;overflow:auto}
 #duplicateDialog h2{color:var(--gold)}#duplicateContext{font-size:14px;color:var(--muted)}#duplicateItems{max-height:220px;overflow:auto;margin:10px 0;padding:12px 12px 12px 28px;border-radius:9px;background:#272a30}#duplicateDialog .buttons>button{flex:1;min-height:44px}#duplicateCancel{background:#30343b;color:#fff}
-.item-table button{width:auto;font-size:.8rem;padding:5px 8px}.item-table button[aria-pressed=true]{background:#4b4b4b;color:white}.entry{min-width:0}.item-table.with-visibility :is(th,td):nth-child(1){width:auto}.item-table.with-visibility :is(th,td):nth-child(2){width:3.2em}.item-table.with-visibility :is(th,td):nth-child(3){width:3em;text-align:center}.item-table.with-visibility :is(th,td):nth-child(4){width:5rem;text-align:center;white-space:nowrap}.item-table.with-visibility th{white-space:nowrap}.item-table.with-visibility button{max-width:100%;min-width:0;min-height:32px;white-space:nowrap;padding:3px 6px}.line-note{display:block;font-size:.8em;font-weight:400;color:var(--muted);margin-top:2px}.dispatch-note{font-size:.9em;color:var(--muted);padding:4px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}.dispatch-note button{width:auto;font-size:.8rem;padding:4px 7px}#logout{width:auto;margin:4px 8px;padding:7px 12px;background:#30343b;color:#fff;font-size:14px}</style>
+.item-table button{width:auto;font-size:.8rem;padding:5px 8px}.item-table button[aria-pressed=true]{background:#4b4b4b;color:white}.entry{min-width:0}.item-table.with-visibility :is(th,td):nth-child(1){width:auto}.item-table.with-visibility :is(th,td):nth-child(2){width:3.2em}.item-table.with-visibility :is(th,td):nth-child(3){width:3em;text-align:center}.item-table.with-visibility :is(th,td):nth-child(4){width:5rem;text-align:center;white-space:nowrap}.item-table.with-visibility th{white-space:nowrap}.item-table.with-visibility button{max-width:100%;min-width:0;min-height:32px;white-space:nowrap;padding:3px 6px}.line-note{display:block;font-size:.8em;font-weight:400;color:var(--muted);margin-top:2px}.dispatch-note{font-size:.9em;color:var(--muted);padding:4px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}.dispatch-note button{width:auto;font-size:.8rem;padding:4px 7px}#logout{width:auto;margin:4px 8px;padding:7px 12px;background:#30343b;color:#fff;font-size:14px}#deliveryTabs{display:flex;gap:6px;margin:10px 0}#deliveryTabs button{background:#29292c;color:white}#deliveryTabs button[aria-pressed=true]{background:var(--gold);color:#171717}.order-head .delivery-action{width:auto;white-space:nowrap;padding:6px 9px;font-size:13px}</style>
 <main><h1>할라발주서</h1><div class="date-bar"><button id="prevDay" type="button" aria-label="이전 출고일">‹</button><input id="day" type="date" aria-label="출고일" required><button id="nextDay" type="button" aria-label="다음 출고일">›</button></div>
-<button id="openEditor" type="button" hidden disabled>＋ 주문 등록</button><p id="saveNotice" role="status"></p>
+<button id="openEditor" type="button" hidden disabled>＋ 주문 등록</button><div id="deliveryTabs" role="group" aria-label="배송 상태"><button data-done="false" aria-pressed="true">미배송품목</button><button data-done="true" aria-pressed="false">배송완료품목</button></div><p id="saveNotice" role="status"></p>
 <dialog id="editor" aria-labelledby="editorTitle"><div class="modal-head"><h2 id="editorTitle">주문 등록</h2><button id="closeEditor" type="button" aria-label="주문 등록 닫기">×</button></div><p id="editorDate"></p><label for="customer">거래처 선택</label><select id="customer"><option value="">거래처 선택</option></select>
 <details id="newCustomer"><summary>거래처 등록</summary><div class="buttons"><input id="nameInput" maxlength="120" aria-label="새 거래처명" placeholder="새 거래처명"><button id="add">등록</button></div></details>
 <label for="msg">주문 품목</label><textarea id="msg" rows="4" maxlength="25000" placeholder="깐양배추 1통&#10;대파 2단"></textarea><button id="save" disabled>확인</button><p id="notice" role="status"></p>
@@ -175,7 +175,7 @@ function fillCustomers(rows){
  customer.replaceChildren(new Option('거래처 선택',''),...rows.map(r=>new Option(r.name,r.name)));
  customer.value=selected;
 }
-const pack=groups=>'dispatch-v2:'+JSON.stringify(groups.map(g=>({name:g.name,items:g.items.map(storedLine),hidden:g.hidden||[]})));
+const pack=groups=>'dispatch-v2:'+JSON.stringify(groups.map(g=>({name:g.name,items:g.items.map(storedLine),hidden:g.hidden||[],...(g.delivered===true?{delivered:true}:{})})));
 const itemLines=value=>value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
 el('add').onclick=async()=>{
  const name=el('nameInput').value.trim();if(!name)return;
@@ -201,9 +201,31 @@ async function change(entry,items,flags){
   await refresh();
  }catch{alert('변경 내용을 저장하지 못했습니다. 다시 시도해주세요.')}
 }
+let deliveredView=false;
+const matchesDelivery=g=>(g.delivered===true)===deliveredView;
+function selectedGroups(rows){return rows.flatMap(row=>parse(row.body).filter(matchesDelivery))}
+el('deliveryTabs').onclick=e=>{
+ const button=e.target.closest('button[data-done]');if(!button)return;
+ deliveredView=button.dataset.done==='true';
+ for(const b of el('deliveryTabs').children)b.setAttribute('aria-pressed',String(b===button));
+ renderView();
+};
+async function setDelivered(entries,value,button){
+ button.disabled=true;
+ const changed=new Map();
+ for(const {row,index} of entries){
+  if(!changed.has(row.id))changed.set(row.id,{row,groups:parse(row.body)});
+  changed.get(row.id).groups[index].delivered=value;
+ }
+ const changes=[...changed.values()].map(({row,groups})=>({id:row.id,before:row.body,after:'dispatch-v2:'+JSON.stringify(groups)}));
+ try{await rpc('halla_dispatch_delivery_batch',{changes})}
+ catch{alert('배송 상태를 확인하지 못했습니다. 최신 내역을 확인해주세요.')}
+ finally{await refresh();button.disabled=false}
+}
 function customerOrders(rows){
  const customers=new Map();
  for(const row of rows)parse(row.body).forEach((group,index)=>{
+  if(!matchesDelivery(group))return;
   const items=visibleItems(group);
   if(!items.length)return;
   const name=group.name.trim();
@@ -224,7 +246,8 @@ function showOwner(rows){
   wrap.className='swipe';face.className='entry';actions.className='order-actions';
   const info=document.createElement('div'),title=document.createElement('strong');
   title.textContent=name;
-  const header=document.createElement('div'),count=document.createElement('small');header.className='order-head';count.textContent=customer.items.filter(r=>!customerNote(r.text)).length+'품목';header.append(title,count);
+  const header=document.createElement('div'),count=document.createElement('small');header.className='order-head';count.textContent=customer.items.filter(r=>!customerNote(r.text)).length+'품목';const deliveryButton=makeButton(deliveredView?'미배송으로':'배송완료',()=>setDelivered(customer.orders,!deliveredView,deliveryButton));
+  deliveryButton.className='delivery-action';header.append(title,deliveryButton,count);
   const more=makeButton('⋯',()=>wrap.scrollTo({left:wrap.scrollWidth,behavior:'smooth'}));
   more.setAttribute('aria-label',name+' 주문 수정 또는 삭제');more.className='more-button';header.append(more);info.append(header,grouped(customer.items));face.append(info);
   for(const entry of customer.orders){
@@ -261,7 +284,7 @@ el('closeEditor').onclick=()=>{if(!busy)editor.close()};
 editor.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
 
 function hiddenGroups(rows){
- return rows.flatMap(row=>parse(row.body)).map(g=>{
+ return selectedGroups(rows).map(g=>{
   const items=g.items.filter((text,i)=>g.hidden?.[i]===true&&!customerNote(text));
   return {name:g.name,items,hidden:items.map(()=>true)};
  }).filter(g=>g.items.length);
@@ -272,14 +295,14 @@ function renderView(){
  if(viewMode==='hidden'){
   ownerSnapshot='';display(el('orders'),lastView.role?hiddenGroups(rows):[]);
  }else if(viewMode==='item'){
-  ownerSnapshot='';showItemTotals(rows.flatMap(r=>parse(r.body)));
+  ownerSnapshot='';showItemTotals(selectedGroups(rows));
  }else if(owner){
-  const snapshot=JSON.stringify([date,viewMode,rows]);
+  const snapshot=JSON.stringify([date,viewMode,deliveredView,rows]);
   if(snapshot!==ownerSnapshot){showOwner(rows);ownerSnapshot=snapshot}
- }else{ownerSnapshot='';display(el('orders'),rows.flatMap(r=>parse(r.body)))}
- display(el('legacy'),viewMode==='hidden'?[]:legacy);el('legacy').hidden=!owner||viewMode==='hidden';
+ }else{ownerSnapshot='';display(el('orders'),selectedGroups(rows))}
+ display(el('legacy'),viewMode==='hidden'||deliveredView?[]:legacy);el('legacy').hidden=!owner||viewMode==='hidden';
  const empty=!el('orders').childElementCount&&(!owner||!el('legacy').childElementCount);
- el('status').textContent=empty?(viewMode==='hidden'?'이 날짜에 숨긴 품목이 없습니다.':'이 날짜에 공유된 주문이 없습니다.'):'';
+ el('status').textContent=empty?(viewMode==='hidden'?'이 날짜에 숨긴 품목이 없습니다.':(deliveredView?'이 날짜에 배송완료 품목이 없습니다.':'이 날짜에 미배송 품목이 없습니다.')):'';
 }
 el('viewFilters').onclick=event=>{
  const btn=event.target.closest('button[data-view]');if(!btn)return;
